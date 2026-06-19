@@ -21,7 +21,12 @@ import type {
   SegmentMetric,
   SettingsPayload,
   User,
+  DateRangeOption,
 } from '@/shared/types/product-analytics'
+
+type DateRangeVariables = {
+  dateRange: DateRangeOption
+}
 
 export const authApi = {
   login: (payload: LoginRequest) =>
@@ -55,91 +60,91 @@ export const authApi = {
 }
 
 export const analyticsApi = {
-  getOverview: () =>
-    resolveGraphqlRequest<{ overview: OverviewDashboard }, OverviewDashboard>(
+  getOverview: (dateRange: DateRangeOption) =>
+    resolveGraphqlRequest<{ overview: OverviewDashboard }, OverviewDashboard, DateRangeVariables>(
       graphqlDocuments.overview,
-      {},
+      { dateRange },
       (data) => data.overview,
     ),
 }
 
 export const eventsApi = {
-  getEvents: () =>
-    resolveGraphqlRequest<{ eventsAnalytics: EventsAnalytics }, EventsAnalytics>(
+  getEvents: (dateRange: DateRangeOption) =>
+    resolveGraphqlRequest<{ eventsAnalytics: EventsAnalytics }, EventsAnalytics, DateRangeVariables>(
       graphqlDocuments.events,
-      {},
+      { dateRange },
       (data) => data.eventsAnalytics,
     ),
 }
 
 export const funnelsApi = {
-  getFunnel: () =>
-    resolveGraphqlRequest<{ funnelAnalytics: FunnelAnalytics }, FunnelAnalytics>(
+  getFunnel: (dateRange: DateRangeOption) =>
+    resolveGraphqlRequest<{ funnelAnalytics: FunnelAnalytics }, FunnelAnalytics, DateRangeVariables>(
       graphqlDocuments.funnel,
-      {},
+      { dateRange },
       (data) => data.funnelAnalytics,
     ),
 }
 
 export const retentionApi = {
-  getRetention: () =>
-    resolveGraphqlRequest<{ retentionAnalytics: RetentionAnalytics }, RetentionAnalytics>(
+  getRetention: (dateRange: DateRangeOption) =>
+    resolveGraphqlRequest<{ retentionAnalytics: RetentionAnalytics }, RetentionAnalytics, DateRangeVariables>(
       graphqlDocuments.retention,
-      {},
+      { dateRange },
       (data) => data.retentionAnalytics,
     ),
 }
 
 export const cohortsApi = {
-  getCohorts: () =>
-    resolveGraphqlRequest<{ cohorts: CohortRow[] }, CohortRow[]>(
+  getCohorts: (dateRange: DateRangeOption) =>
+    resolveGraphqlRequest<{ cohorts: CohortRow[] }, CohortRow[], DateRangeVariables>(
       graphqlDocuments.cohorts,
-      {},
+      { dateRange },
       (data) => data.cohorts,
     ),
 }
 
 export const segmentsApi = {
-  getSegments: () =>
-    resolveGraphqlRequest<{ segments: SegmentMetric[] }, SegmentMetric[]>(
+  getSegments: (dateRange: DateRangeOption) =>
+    resolveGraphqlRequest<{ segments: SegmentMetric[] }, SegmentMetric[], DateRangeVariables>(
       graphqlDocuments.segments,
-      {},
+      { dateRange },
       (data) => data.segments,
     ),
 }
 
 export const featuresApi = {
-  getFeatureUsage: () =>
-    resolveGraphqlRequest<{ featureUsage: FeatureUsageAnalytics }, FeatureUsageAnalytics>(
+  getFeatureUsage: (dateRange: DateRangeOption) =>
+    resolveGraphqlRequest<{ featureUsage: FeatureUsageAnalytics }, FeatureUsageAnalytics, DateRangeVariables>(
       graphqlDocuments.featureUsage,
-      {},
+      { dateRange },
       (data) => data.featureUsage,
     ),
 }
 
 export const experimentsApi = {
-  getExperiments: () =>
-    resolveGraphqlRequest<{ experiments: ExperimentMetric[] }, ExperimentMetric[]>(
+  getExperiments: (dateRange: DateRangeOption) =>
+    resolveGraphqlRequest<{ experiments: ExperimentMetric[] }, ExperimentMetric[], DateRangeVariables>(
       graphqlDocuments.experiments,
-      {},
+      { dateRange },
       (data) => data.experiments,
     ),
 }
 
 export const revenueApi = {
-  getRevenue: () =>
-    resolveGraphqlRequest<{ revenueAnalytics: RevenueAnalytics }, RevenueAnalytics>(
+  getRevenue: (dateRange: DateRangeOption) =>
+    resolveGraphqlRequest<{ revenueAnalytics: RevenueAnalytics }, RevenueAnalytics, DateRangeVariables>(
       graphqlDocuments.revenue,
-      {},
+      { dateRange },
       (data) => data.revenueAnalytics,
     ),
 }
 
 export const forecastsApi = {
-  getForecasts: () =>
-    resolveGraphqlRequest<{ forecasts: ForecastMetric[] }, ForecastMetric[]>(
+  getForecasts: (dateRange: DateRangeOption) =>
+    resolveGraphqlRequest<{ forecasts: ForecastMetric[] }, ForecastMetric[], DateRangeVariables>(
       graphqlDocuments.forecasts,
-      {},
+      { dateRange },
       (data) => data.forecasts,
     ),
 }

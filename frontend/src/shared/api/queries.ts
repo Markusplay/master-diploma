@@ -15,19 +15,20 @@ import {
   segmentsApi,
   settingsApi,
 } from '@/shared/api/product-analytics-api'
+import { useWorkspaceStore } from '@/features/workspace/model/workspace-store'
 import type { RecommendationStatus } from '@/shared/types/product-analytics'
 
 export const queryKeys = {
-  overview: ['analytics', 'overview'] as const,
-  events: ['events'] as const,
-  funnels: ['funnels'] as const,
-  retention: ['retention'] as const,
-  cohorts: ['cohorts'] as const,
-  segments: ['segments'] as const,
-  featureUsage: ['features', 'usage'] as const,
-  experiments: ['experiments'] as const,
-  revenue: ['revenue'] as const,
-  forecasts: ['forecasts'] as const,
+  overview: (dateRange: string) => ['analytics', 'overview', dateRange] as const,
+  events: (dateRange: string) => ['events', dateRange] as const,
+  funnels: (dateRange: string) => ['funnels', dateRange] as const,
+  retention: (dateRange: string) => ['retention', dateRange] as const,
+  cohorts: (dateRange: string) => ['cohorts', dateRange] as const,
+  segments: (dateRange: string) => ['segments', dateRange] as const,
+  featureUsage: (dateRange: string) => ['features', 'usage', dateRange] as const,
+  experiments: (dateRange: string) => ['experiments', dateRange] as const,
+  revenue: (dateRange: string) => ['revenue', dateRange] as const,
+  forecasts: (dateRange: string) => ['forecasts', dateRange] as const,
   recommendations: ['recommendations'] as const,
   reports: ['reports'] as const,
   integrations: ['integrations'] as const,
@@ -35,43 +36,63 @@ export const queryKeys = {
 }
 
 export function useOverviewQuery() {
-  return useQuery({ queryKey: queryKeys.overview, queryFn: analyticsApi.getOverview })
+  const dateRange = useWorkspaceStore((state) => state.dateRange)
+
+  return useQuery({ queryKey: queryKeys.overview(dateRange), queryFn: () => analyticsApi.getOverview(dateRange) })
 }
 
 export function useEventsQuery() {
-  return useQuery({ queryKey: queryKeys.events, queryFn: eventsApi.getEvents })
+  const dateRange = useWorkspaceStore((state) => state.dateRange)
+
+  return useQuery({ queryKey: queryKeys.events(dateRange), queryFn: () => eventsApi.getEvents(dateRange) })
 }
 
 export function useFunnelQuery() {
-  return useQuery({ queryKey: queryKeys.funnels, queryFn: funnelsApi.getFunnel })
+  const dateRange = useWorkspaceStore((state) => state.dateRange)
+
+  return useQuery({ queryKey: queryKeys.funnels(dateRange), queryFn: () => funnelsApi.getFunnel(dateRange) })
 }
 
 export function useRetentionQuery() {
-  return useQuery({ queryKey: queryKeys.retention, queryFn: retentionApi.getRetention })
+  const dateRange = useWorkspaceStore((state) => state.dateRange)
+
+  return useQuery({ queryKey: queryKeys.retention(dateRange), queryFn: () => retentionApi.getRetention(dateRange) })
 }
 
 export function useCohortsQuery() {
-  return useQuery({ queryKey: queryKeys.cohorts, queryFn: cohortsApi.getCohorts })
+  const dateRange = useWorkspaceStore((state) => state.dateRange)
+
+  return useQuery({ queryKey: queryKeys.cohorts(dateRange), queryFn: () => cohortsApi.getCohorts(dateRange) })
 }
 
 export function useSegmentsQuery() {
-  return useQuery({ queryKey: queryKeys.segments, queryFn: segmentsApi.getSegments })
+  const dateRange = useWorkspaceStore((state) => state.dateRange)
+
+  return useQuery({ queryKey: queryKeys.segments(dateRange), queryFn: () => segmentsApi.getSegments(dateRange) })
 }
 
 export function useFeatureUsageQuery() {
-  return useQuery({ queryKey: queryKeys.featureUsage, queryFn: featuresApi.getFeatureUsage })
+  const dateRange = useWorkspaceStore((state) => state.dateRange)
+
+  return useQuery({ queryKey: queryKeys.featureUsage(dateRange), queryFn: () => featuresApi.getFeatureUsage(dateRange) })
 }
 
 export function useExperimentsQuery() {
-  return useQuery({ queryKey: queryKeys.experiments, queryFn: experimentsApi.getExperiments })
+  const dateRange = useWorkspaceStore((state) => state.dateRange)
+
+  return useQuery({ queryKey: queryKeys.experiments(dateRange), queryFn: () => experimentsApi.getExperiments(dateRange) })
 }
 
 export function useRevenueQuery() {
-  return useQuery({ queryKey: queryKeys.revenue, queryFn: revenueApi.getRevenue })
+  const dateRange = useWorkspaceStore((state) => state.dateRange)
+
+  return useQuery({ queryKey: queryKeys.revenue(dateRange), queryFn: () => revenueApi.getRevenue(dateRange) })
 }
 
 export function useForecastsQuery() {
-  return useQuery({ queryKey: queryKeys.forecasts, queryFn: forecastsApi.getForecasts })
+  const dateRange = useWorkspaceStore((state) => state.dateRange)
+
+  return useQuery({ queryKey: queryKeys.forecasts(dateRange), queryFn: () => forecastsApi.getForecasts(dateRange) })
 }
 
 export function useRecommendationsQuery() {

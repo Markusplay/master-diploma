@@ -159,8 +159,8 @@ export const graphqlDocuments = {
   overview: gql`
     ${chartPointFields}
     ${kpiMetricFields}
-    query OverviewDashboard {
-      overview {
+    query OverviewDashboard($dateRange: String) {
+      overview(dateRange: $dateRange) {
         kpis {
           ...KpiMetricFields
         }
@@ -194,8 +194,8 @@ export const graphqlDocuments = {
   `,
   events: gql`
     ${chartPointFields}
-    query EventsAnalytics {
-      eventsAnalytics {
+    query EventsAnalytics($dateRange: String) {
+      eventsAnalytics(dateRange: $dateRange) {
         events {
           id
           name
@@ -218,8 +218,8 @@ export const graphqlDocuments = {
     }
   `,
   funnel: gql`
-    query FunnelAnalytics {
-      funnelAnalytics {
+    query FunnelAnalytics($dateRange: String) {
+      funnelAnalytics(dateRange: $dateRange) {
         steps {
           id
           label
@@ -234,8 +234,8 @@ export const graphqlDocuments = {
   `,
   retention: gql`
     ${chartPointFields}
-    query RetentionAnalytics {
-      retentionAnalytics {
+    query RetentionAnalytics($dateRange: String) {
+      retentionAnalytics(dateRange: $dateRange) {
         headline {
           retentionRate
           churnRate
@@ -254,8 +254,8 @@ export const graphqlDocuments = {
     }
   `,
   cohorts: gql`
-    query Cohorts {
-      cohorts {
+    query Cohorts($dateRange: String) {
+      cohorts(dateRange: $dateRange) {
         id
         cohort
         source
@@ -272,8 +272,8 @@ export const graphqlDocuments = {
     }
   `,
   segments: gql`
-    query Segments {
-      segments {
+    query Segments($dateRange: String) {
+      segments(dateRange: $dateRange) {
         id
         segment
         users
@@ -286,8 +286,8 @@ export const graphqlDocuments = {
   `,
   featureUsage: gql`
     ${chartPointFields}
-    query FeatureUsage {
-      featureUsage {
+    query FeatureUsage($dateRange: String) {
+      featureUsage(dateRange: $dateRange) {
         features {
           id
           feature
@@ -310,8 +310,8 @@ export const graphqlDocuments = {
     }
   `,
   experiments: gql`
-    query Experiments {
-      experiments {
+    query Experiments($dateRange: String) {
+      experiments(dateRange: $dateRange) {
         id
         name
         startDate
@@ -331,8 +331,8 @@ export const graphqlDocuments = {
   revenue: gql`
     ${chartPointFields}
     ${kpiMetricFields}
-    query RevenueAnalytics {
-      revenueAnalytics {
+    query RevenueAnalytics($dateRange: String) {
+      revenueAnalytics(dateRange: $dateRange) {
         metrics {
           ...KpiMetricFields
         }
@@ -359,8 +359,8 @@ export const graphqlDocuments = {
   `,
   forecasts: gql`
     ${chartPointFields}
-    query Forecasts {
-      forecasts {
+    query Forecasts($dateRange: String) {
+      forecasts(dateRange: $dateRange) {
         id
         metric
         horizon
