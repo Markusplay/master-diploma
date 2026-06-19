@@ -16,7 +16,7 @@ import { useMemo, useState } from 'react'
 import { useAuthStore } from '@/features/auth/model/auth-store'
 import { useThemeStore } from '@/features/theme/model/theme-store'
 import { useWorkspaceStore } from '@/features/workspace/model/workspace-store'
-import { dateRanges, navigationItems, notificationItems, products } from '@/shared/config/navigation'
+import { dateRanges, navigationItems, notificationItems } from '@/shared/config/navigation'
 import type { LocaleCode } from '@/shared/i18n/config'
 import { useI18n } from '@/shared/i18n/use-i18n'
 import { cn } from '@/shared/lib/cn'
@@ -31,9 +31,7 @@ export function AppShell() {
   const logout = useAuthStore((state) => state.logout)
   const theme = useThemeStore((state) => state.theme)
   const toggleTheme = useThemeStore((state) => state.toggleTheme)
-  const product = useWorkspaceStore((state) => state.product)
   const dateRange = useWorkspaceStore((state) => state.dateRange)
-  const setProduct = useWorkspaceStore((state) => state.setProduct)
   const setDateRange = useWorkspaceStore((state) => state.setDateRange)
   const { locale, localeOptions, setLocale, t } = useI18n()
 
@@ -99,13 +97,6 @@ export function AppShell() {
               )
             })}
           </nav>
-
-          <div className="border-t p-4">
-            <div className="rounded-lg border bg-muted/30 p-3">
-              <p className="text-xs font-semibold uppercase text-muted-foreground">{t('Mock mode')}</p>
-              <p className="mt-1 text-sm font-medium">{t('Ready for NestJS GraphQL')}</p>
-            </div>
-          </div>
         </aside>
       </div>
 
@@ -147,20 +138,6 @@ export function AppShell() {
                   placeholder={t('Search events, users, reports')}
                   type="search"
                 />
-              </label>
-
-              <label className="relative">
-                <span className="sr-only">{t('Product selector')}</span>
-                <select
-                  className="h-9 min-w-44 appearance-none rounded-md border bg-card px-3 pr-8 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
-                  onChange={(event) => setProduct(event.target.value)}
-                  value={product}
-                >
-                  {products.map((item) => (
-                    <option key={item}>{item}</option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               </label>
 
               <label className="relative">

@@ -58,8 +58,6 @@ export const navigationItems: NavigationItem[] = [
   { label: 'Settings', to: '/settings', icon: Settings },
 ]
 
-export const products = ['Analytics Cloud', 'Workspace Suite', 'Billing Platform']
-
 export const dateRanges = [
   { value: '7d', label: 'Last 7 days' },
   { value: '14d', label: 'Last 14 days' },

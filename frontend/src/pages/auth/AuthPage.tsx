@@ -56,12 +56,12 @@ const copyByMode: Record<AuthMode, { title: string; description: string; button:
   },
   register: {
     title: 'Create analytics workspace',
-    description: 'Register a mock account and persist a JWT-style session locally.',
+    description: 'Create an account in the product analytics workspace.',
     button: 'Create account',
   },
   forgot: {
     title: 'Reset password',
-    description: 'Receive mock recovery instructions for a future NestJS auth flow.',
+    description: 'Receive password recovery instructions from the backend.',
     button: 'Send instructions',
   },
 }
