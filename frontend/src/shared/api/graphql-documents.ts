@@ -43,6 +43,8 @@ const chartPointFields = gql`
     notifications
     actual
     forecast
+    lowerBound
+    upperBound
     activation
   }
 `
@@ -73,16 +75,6 @@ const recommendationFields = gql`
     businessImpact
     relatedKpi
     status
-  }
-`
-
-const integrationFields = gql`
-  fragment IntegrationFields on Integration {
-    id
-    name
-    status
-    lastSync
-    metrics
   }
 `
 
@@ -159,7 +151,7 @@ export const graphqlDocuments = {
   overview: gql`
     ${chartPointFields}
     ${kpiMetricFields}
-    query OverviewDashboard($dateRange: String) {
+    query OverviewDashboard($dateRange: DateRangeInput) {
       overview(dateRange: $dateRange) {
         kpis {
           ...KpiMetricFields
@@ -194,7 +186,7 @@ export const graphqlDocuments = {
   `,
   events: gql`
     ${chartPointFields}
-    query EventsAnalytics($dateRange: String) {
+    query EventsAnalytics($dateRange: DateRangeInput) {
       eventsAnalytics(dateRange: $dateRange) {
         events {
           id
@@ -218,7 +210,7 @@ export const graphqlDocuments = {
     }
   `,
   funnel: gql`
-    query FunnelAnalytics($dateRange: String) {
+    query FunnelAnalytics($dateRange: DateRangeInput) {
       funnelAnalytics(dateRange: $dateRange) {
         steps {
           id
@@ -234,7 +226,7 @@ export const graphqlDocuments = {
   `,
   retention: gql`
     ${chartPointFields}
-    query RetentionAnalytics($dateRange: String) {
+    query RetentionAnalytics($dateRange: DateRangeInput) {
       retentionAnalytics(dateRange: $dateRange) {
         headline {
           retentionRate
@@ -254,7 +246,7 @@ export const graphqlDocuments = {
     }
   `,
   cohorts: gql`
-    query Cohorts($dateRange: String) {
+    query Cohorts($dateRange: DateRangeInput) {
       cohorts(dateRange: $dateRange) {
         id
         cohort
@@ -272,7 +264,7 @@ export const graphqlDocuments = {
     }
   `,
   segments: gql`
-    query Segments($dateRange: String) {
+    query Segments($dateRange: DateRangeInput) {
       segments(dateRange: $dateRange) {
         id
         segment
@@ -286,7 +278,7 @@ export const graphqlDocuments = {
   `,
   featureUsage: gql`
     ${chartPointFields}
-    query FeatureUsage($dateRange: String) {
+    query FeatureUsage($dateRange: DateRangeInput) {
       featureUsage(dateRange: $dateRange) {
         features {
           id
@@ -310,7 +302,7 @@ export const graphqlDocuments = {
     }
   `,
   experiments: gql`
-    query Experiments($dateRange: String) {
+    query Experiments($dateRange: DateRangeInput) {
       experiments(dateRange: $dateRange) {
         id
         name
@@ -331,7 +323,7 @@ export const graphqlDocuments = {
   revenue: gql`
     ${chartPointFields}
     ${kpiMetricFields}
-    query RevenueAnalytics($dateRange: String) {
+    query RevenueAnalytics($dateRange: DateRangeInput) {
       revenueAnalytics(dateRange: $dateRange) {
         metrics {
           ...KpiMetricFields
@@ -359,11 +351,13 @@ export const graphqlDocuments = {
   `,
   forecasts: gql`
     ${chartPointFields}
-    query Forecasts($dateRange: String) {
-      forecasts(dateRange: $dateRange) {
+    query Forecasts($dateRange: DateRangeInput, $horizonDays: Int) {
+      forecasts(dateRange: $dateRange, horizonDays: $horizonDays) {
         id
         metric
         horizon
+        algorithm
+        trendDirection
         confidenceScore
         mae
         mape
@@ -407,22 +401,6 @@ export const graphqlDocuments = {
     mutation ExportReport($id: ID!, $format: ReportExportFormat!) {
       exportReport(id: $id, format: $format) {
         message
-      }
-    }
-  `,
-  integrations: gql`
-    ${integrationFields}
-    query Integrations {
-      integrations {
-        ...IntegrationFields
-      }
-    }
-  `,
-  updateIntegration: gql`
-    ${integrationFields}
-    mutation UpdateIntegration($id: ID!, $action: IntegrationAction!) {
-      updateIntegration(id: $id, action: $action) {
-        ...IntegrationFields
       }
     }
   `,

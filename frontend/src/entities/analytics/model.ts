@@ -5,7 +5,6 @@ export type {
   FeatureMetric,
   ForecastMetric,
   FunnelStep,
-  Integration,
   KpiMetric,
   Recommendation,
   RetentionAnalytics,

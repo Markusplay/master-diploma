@@ -8,7 +8,6 @@ import { ExperimentsPage } from '@/pages/experiments/ExperimentsPage'
 import { FeatureUsagePage } from '@/pages/features/FeatureUsagePage'
 import { ForecastsPage } from '@/pages/forecasts/ForecastsPage'
 import { FunnelsPage } from '@/pages/funnels/FunnelsPage'
-import { IntegrationsPage } from '@/pages/integrations/IntegrationsPage'
 import { OverviewPage } from '@/pages/overview/OverviewPage'
 import { RecommendationsPage } from '@/pages/recommendations/RecommendationsPage'
 import { ReportsPage } from '@/pages/reports/ReportsPage'
@@ -122,12 +121,6 @@ const reportsRoute = createRoute({
   component: ReportsPage,
 })
 
-const integrationsRoute = createRoute({
-  getParentRoute: () => protectedRoute,
-  path: 'integrations',
-  component: IntegrationsPage,
-})
-
 const settingsRoute = createRoute({
   getParentRoute: () => protectedRoute,
   path: 'settings',
@@ -149,7 +142,6 @@ const routeTree = rootRoute.addChildren([
     forecastsRoute,
     recommendationsRoute,
     reportsRoute,
-    integrationsRoute,
     settingsRoute,
   ]),
 ])

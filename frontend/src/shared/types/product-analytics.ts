@@ -12,9 +12,12 @@ export type RecommendationCategory =
   | 'Forecast'
   | 'Anomaly'
 export type ExperimentStatus = 'Running' | 'Completed' | 'Paused'
-export type IntegrationStatus = 'Connected' | 'Disconnected' | 'Needs attention'
-export type DateRangeOption = '7d' | '14d' | '30d' | '90d' | '12m'
 export type ThemePreference = 'light' | 'dark'
+
+export interface DateRange {
+  startDate: string
+  endDate: string
+}
 
 export interface User {
   id: string
@@ -46,7 +49,7 @@ export interface ForgotPasswordRequest {
 
 export interface ChartPoint {
   date: string
-  [key: string]: number | string
+  [key: string]: number | string | undefined
 }
 
 export interface KpiMetric {
@@ -202,10 +205,24 @@ export interface RevenueAnalytics {
   topSegments: RevenueSegment[]
 }
 
+export type ForecastMetricName =
+  | 'DAU'
+  | 'WAU'
+  | 'MAU'
+  | 'Revenue'
+  | 'Retention Rate'
+  | 'Churn Rate'
+  | 'ARPU'
+  | 'LTV'
+export type ForecastTrendDirection = 'Upward' | 'Downward' | 'Stable'
+export type ForecastHorizonDays = 7 | 14 | 30 | 90
+
 export interface ForecastMetric {
   id: string
-  metric: 'Active Users' | 'Revenue' | 'Retention' | 'Churn' | 'LTV'
-  horizon: '7 days' | '14 days' | '30 days' | '90 days'
+  metric: ForecastMetricName
+  horizon: string
+  algorithm: string
+  trendDirection: ForecastTrendDirection
   confidenceScore: number
   mae: number
   mape: number
@@ -234,14 +251,6 @@ export interface Report {
   updatedAt: string
   status: 'Ready' | 'Scheduled' | 'Draft'
   preview: string
-}
-
-export interface Integration {
-  id: string
-  name: string
-  status: IntegrationStatus
-  lastSync: string
-  metrics: string[]
 }
 
 export interface SettingsUser {

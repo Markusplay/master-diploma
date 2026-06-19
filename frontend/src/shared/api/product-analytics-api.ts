@@ -1,4 +1,4 @@
-import { resolveGraphqlRequest } from '@/shared/api/client'
+import { API_BASE_URL, resolveGraphqlRequest } from '@/shared/api/client'
 import { graphqlDocuments } from '@/shared/api/graphql-documents'
 import type {
   AuthResponse,
@@ -9,7 +9,6 @@ import type {
   ForecastMetric,
   ForgotPasswordRequest,
   FunnelAnalytics,
-  Integration,
   LoginRequest,
   OverviewDashboard,
   Recommendation,
@@ -21,11 +20,42 @@ import type {
   SegmentMetric,
   SettingsPayload,
   User,
-  DateRangeOption,
+  DateRange,
+  ForecastHorizonDays,
 } from '@/shared/types/product-analytics'
 
 type DateRangeVariables = {
-  dateRange: DateRangeOption
+  dateRange: DateRange
+}
+
+type ForecastVariables = DateRangeVariables & {
+  horizonDays: ForecastHorizonDays
+}
+
+type ReportExportFormat = 'PDF' | 'CSV' | 'XLSX'
+
+function authHeaders() {
+  const token = localStorage.getItem('auth_token')
+
+  return token ? { Authorization: `Bearer ${token}` } : undefined
+}
+
+function fileNameFromDisposition(disposition: string | null) {
+  const match = /filename="?(?<fileName>[^";]+)"?/i.exec(disposition ?? '')
+
+  return match?.groups?.fileName
+}
+
+function saveBlob(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+
+  anchor.href = url
+  anchor.download = fileName
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(url)
 }
 
 export const authApi = {
@@ -60,7 +90,7 @@ export const authApi = {
 }
 
 export const analyticsApi = {
-  getOverview: (dateRange: DateRangeOption) =>
+  getOverview: (dateRange: DateRange) =>
     resolveGraphqlRequest<{ overview: OverviewDashboard }, OverviewDashboard, DateRangeVariables>(
       graphqlDocuments.overview,
       { dateRange },
@@ -69,7 +99,7 @@ export const analyticsApi = {
 }
 
 export const eventsApi = {
-  getEvents: (dateRange: DateRangeOption) =>
+  getEvents: (dateRange: DateRange) =>
     resolveGraphqlRequest<{ eventsAnalytics: EventsAnalytics }, EventsAnalytics, DateRangeVariables>(
       graphqlDocuments.events,
       { dateRange },
@@ -78,7 +108,7 @@ export const eventsApi = {
 }
 
 export const funnelsApi = {
-  getFunnel: (dateRange: DateRangeOption) =>
+  getFunnel: (dateRange: DateRange) =>
     resolveGraphqlRequest<{ funnelAnalytics: FunnelAnalytics }, FunnelAnalytics, DateRangeVariables>(
       graphqlDocuments.funnel,
       { dateRange },
@@ -87,7 +117,7 @@ export const funnelsApi = {
 }
 
 export const retentionApi = {
-  getRetention: (dateRange: DateRangeOption) =>
+  getRetention: (dateRange: DateRange) =>
     resolveGraphqlRequest<{ retentionAnalytics: RetentionAnalytics }, RetentionAnalytics, DateRangeVariables>(
       graphqlDocuments.retention,
       { dateRange },
@@ -96,7 +126,7 @@ export const retentionApi = {
 }
 
 export const cohortsApi = {
-  getCohorts: (dateRange: DateRangeOption) =>
+  getCohorts: (dateRange: DateRange) =>
     resolveGraphqlRequest<{ cohorts: CohortRow[] }, CohortRow[], DateRangeVariables>(
       graphqlDocuments.cohorts,
       { dateRange },
@@ -105,7 +135,7 @@ export const cohortsApi = {
 }
 
 export const segmentsApi = {
-  getSegments: (dateRange: DateRangeOption) =>
+  getSegments: (dateRange: DateRange) =>
     resolveGraphqlRequest<{ segments: SegmentMetric[] }, SegmentMetric[], DateRangeVariables>(
       graphqlDocuments.segments,
       { dateRange },
@@ -114,7 +144,7 @@ export const segmentsApi = {
 }
 
 export const featuresApi = {
-  getFeatureUsage: (dateRange: DateRangeOption) =>
+  getFeatureUsage: (dateRange: DateRange) =>
     resolveGraphqlRequest<{ featureUsage: FeatureUsageAnalytics }, FeatureUsageAnalytics, DateRangeVariables>(
       graphqlDocuments.featureUsage,
       { dateRange },
@@ -123,7 +153,7 @@ export const featuresApi = {
 }
 
 export const experimentsApi = {
-  getExperiments: (dateRange: DateRangeOption) =>
+  getExperiments: (dateRange: DateRange) =>
     resolveGraphqlRequest<{ experiments: ExperimentMetric[] }, ExperimentMetric[], DateRangeVariables>(
       graphqlDocuments.experiments,
       { dateRange },
@@ -132,7 +162,7 @@ export const experimentsApi = {
 }
 
 export const revenueApi = {
-  getRevenue: (dateRange: DateRangeOption) =>
+  getRevenue: (dateRange: DateRange) =>
     resolveGraphqlRequest<{ revenueAnalytics: RevenueAnalytics }, RevenueAnalytics, DateRangeVariables>(
       graphqlDocuments.revenue,
       { dateRange },
@@ -141,10 +171,10 @@ export const revenueApi = {
 }
 
 export const forecastsApi = {
-  getForecasts: (dateRange: DateRangeOption) =>
-    resolveGraphqlRequest<{ forecasts: ForecastMetric[] }, ForecastMetric[], DateRangeVariables>(
+  getForecasts: (dateRange: DateRange, horizonDays: ForecastHorizonDays) =>
+    resolveGraphqlRequest<{ forecasts: ForecastMetric[] }, ForecastMetric[], ForecastVariables>(
       graphqlDocuments.forecasts,
-      { dateRange },
+      { dateRange, horizonDays },
       (data) => data.forecasts,
     ),
 }
@@ -175,31 +205,28 @@ export const reportsApi = {
       {},
       (data) => data.reports,
     ),
-  exportReport: (id: string, format: 'PDF' | 'CSV' | 'XLSX') =>
-    resolveGraphqlRequest<{ exportReport: { message: string } }, { message: string }, { id: string; format: 'PDF' | 'CSV' | 'XLSX' }>(
-      graphqlDocuments.exportReport,
-      { id, format },
-      (data) => data.exportReport,
-    ),
-}
+  exportReport: async (id: string, format: ReportExportFormat, dateRange: DateRange) => {
+    const params = new URLSearchParams({
+      format: format.toLowerCase(),
+      startDate: dateRange.startDate,
+      endDate: dateRange.endDate,
+    })
+    const response = await fetch(`${API_BASE_URL}/reports/${encodeURIComponent(id)}/export?${params.toString()}`, {
+      headers: authHeaders(),
+    })
 
-export const integrationsApi = {
-  getIntegrations: () =>
-    resolveGraphqlRequest<{ integrations: Integration[] }, Integration[]>(
-      graphqlDocuments.integrations,
-      {},
-      (data) => data.integrations,
-    ),
-  updateIntegration: (id: string, action: 'Connect' | 'Disconnect' | 'Sync') =>
-    resolveGraphqlRequest<
-      { updateIntegration: Integration },
-      Integration,
-      { id: string; action: 'Connect' | 'Disconnect' | 'Sync' }
-    >(
-      graphqlDocuments.updateIntegration,
-      { id, action },
-      (data) => data.updateIntegration,
-    ),
+    if (!response.ok) {
+      throw new Error(`Report export failed with status ${response.status}`)
+    }
+
+    const blob = await response.blob()
+    const fallbackFileName = `${id}.${format.toLowerCase()}`
+    const fileName = fileNameFromDisposition(response.headers.get('Content-Disposition')) ?? fallbackFileName
+
+    saveBlob(blob, fileName)
+
+    return { fileName }
+  },
 }
 
 export const settingsApi = {

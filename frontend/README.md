@@ -1,6 +1,6 @@
 # Product Analytics Information System
 
-Master's thesis frontend for an IT company product analytics platform. The app is a lightweight Amplitude / Mixpanel / PostHog-style system for KPI monitoring, event analysis, funnels, retention, cohorts, segmentation, feature usage, experiments, revenue analytics, forecasting, recommendations, reporting, integrations, and settings.
+Master's thesis frontend for an IT company product analytics platform. The app is a lightweight Amplitude / Mixpanel / PostHog-style system for KPI monitoring, event analysis, funnels, retention, cohorts, segmentation, feature usage, experiments, revenue analytics, forecasting, recommendations, reporting, and settings.
 
 ## Stack
 
@@ -72,7 +72,6 @@ src/
 - `/forecasts`
 - `/recommendations`
 - `/reports`
-- `/integrations`
 - `/settings`
 
 All product routes are protected by TanStack Router `beforeLoad` guards using persisted auth state.
@@ -106,20 +105,19 @@ Typed API facade namespaces are in `src/shared/api/product-analytics-api.ts`:
 - `forecasts/*`
 - `recommendations/*`
 - `reports/*`
-- `integrations/*`
 - `settings/*`
 
 GraphQL operation documents live in `src/shared/api/graphql-documents.ts`. `resolveGraphqlRequest` sends the matching query or mutation to `VITE_GRAPHQL_URL` with Apollo Client and attaches `Authorization: Bearer <token>` from `localStorage`.
 
-The frontend expects GraphQL root fields such as `overview`, `eventsAnalytics`, `recommendations`, `login`, `register`, `updateRecommendationStatus`, `exportReport`, and `updateIntegration` to return DTOs matching `src/shared/types/product-analytics.ts`.
+The frontend expects GraphQL root fields such as `overview`, `eventsAnalytics`, `recommendations`, `login`, `register`, `updateRecommendationStatus`, and `exportReport` to return DTOs matching `src/shared/types/product-analytics.ts`.
 
-## Backend Integration
+## Backend Connection
 
 The backend workspace is a NestJS GraphQL app. It exposes `/graphql` with query and mutation names matching `src/shared/api/graphql-documents.ts`, and returns DTOs matching `src/shared/types/product-analytics.ts`.
 
 Auth currently uses an app-local JWT-style token returned by `login` and `register`. The Apollo Client attaches `Authorization: Bearer <token>` from `localStorage` for `currentUser` and later protected operations.
 
-Recommendation status, report export, and integration actions are backed by PostgreSQL through the NestJS service.
+Recommendation status and report export are backed by PostgreSQL through the NestJS service.
 
 ## Product Analytics Coverage
 

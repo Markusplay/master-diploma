@@ -7,7 +7,6 @@ import {
   featuresApi,
   forecastsApi,
   funnelsApi,
-  integrationsApi,
   recommendationsApi,
   reportsApi,
   retentionApi,
@@ -16,22 +15,26 @@ import {
   settingsApi,
 } from '@/shared/api/product-analytics-api'
 import { useWorkspaceStore } from '@/features/workspace/model/workspace-store'
-import type { RecommendationStatus } from '@/shared/types/product-analytics'
+import type { DateRange, ForecastHorizonDays, RecommendationStatus } from '@/shared/types/product-analytics'
+
+function dateRangeKey(dateRange: DateRange) {
+  return `${dateRange.startDate}:${dateRange.endDate}`
+}
 
 export const queryKeys = {
-  overview: (dateRange: string) => ['analytics', 'overview', dateRange] as const,
-  events: (dateRange: string) => ['events', dateRange] as const,
-  funnels: (dateRange: string) => ['funnels', dateRange] as const,
-  retention: (dateRange: string) => ['retention', dateRange] as const,
-  cohorts: (dateRange: string) => ['cohorts', dateRange] as const,
-  segments: (dateRange: string) => ['segments', dateRange] as const,
-  featureUsage: (dateRange: string) => ['features', 'usage', dateRange] as const,
-  experiments: (dateRange: string) => ['experiments', dateRange] as const,
-  revenue: (dateRange: string) => ['revenue', dateRange] as const,
-  forecasts: (dateRange: string) => ['forecasts', dateRange] as const,
+  overview: (dateRange: DateRange) => ['analytics', 'overview', dateRangeKey(dateRange)] as const,
+  events: (dateRange: DateRange) => ['events', dateRangeKey(dateRange)] as const,
+  funnels: (dateRange: DateRange) => ['funnels', dateRangeKey(dateRange)] as const,
+  retention: (dateRange: DateRange) => ['retention', dateRangeKey(dateRange)] as const,
+  cohorts: (dateRange: DateRange) => ['cohorts', dateRangeKey(dateRange)] as const,
+  segments: (dateRange: DateRange) => ['segments', dateRangeKey(dateRange)] as const,
+  featureUsage: (dateRange: DateRange) => ['features', 'usage', dateRangeKey(dateRange)] as const,
+  experiments: (dateRange: DateRange) => ['experiments', dateRangeKey(dateRange)] as const,
+  revenue: (dateRange: DateRange) => ['revenue', dateRangeKey(dateRange)] as const,
+  forecasts: (dateRange: DateRange, horizonDays: ForecastHorizonDays) =>
+    ['forecasts', dateRangeKey(dateRange), horizonDays] as const,
   recommendations: ['recommendations'] as const,
   reports: ['reports'] as const,
-  integrations: ['integrations'] as const,
   settings: ['settings'] as const,
 }
 
@@ -89,10 +92,13 @@ export function useRevenueQuery() {
   return useQuery({ queryKey: queryKeys.revenue(dateRange), queryFn: () => revenueApi.getRevenue(dateRange) })
 }
 
-export function useForecastsQuery() {
+export function useForecastsQuery(horizonDays: ForecastHorizonDays) {
   const dateRange = useWorkspaceStore((state) => state.dateRange)
 
-  return useQuery({ queryKey: queryKeys.forecasts(dateRange), queryFn: () => forecastsApi.getForecasts(dateRange) })
+  return useQuery({
+    queryKey: queryKeys.forecasts(dateRange, horizonDays),
+    queryFn: () => forecastsApi.getForecasts(dateRange, horizonDays),
+  })
 }
 
 export function useRecommendationsQuery() {
@@ -101,10 +107,6 @@ export function useRecommendationsQuery() {
 
 export function useReportsQuery() {
   return useQuery({ queryKey: queryKeys.reports, queryFn: reportsApi.getReports })
-}
-
-export function useIntegrationsQuery() {
-  return useQuery({ queryKey: queryKeys.integrations, queryFn: integrationsApi.getIntegrations })
 }
 
 export function useSettingsQuery() {
@@ -121,17 +123,10 @@ export function useUpdateRecommendationMutation() {
 }
 
 export function useExportReportMutation() {
-  return useMutation({
-    mutationFn: ({ id, format }: { id: string; format: 'PDF' | 'CSV' | 'XLSX' }) => reportsApi.exportReport(id, format),
-  })
-}
-
-export function useIntegrationMutation() {
-  const queryClient = useQueryClient()
+  const dateRange = useWorkspaceStore((state) => state.dateRange)
 
   return useMutation({
-    mutationFn: ({ id, action }: { id: string; action: 'Connect' | 'Disconnect' | 'Sync' }) =>
-      integrationsApi.updateIntegration(id, action),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.integrations }),
+    mutationFn: ({ id, format }: { id: string; format: 'PDF' | 'CSV' | 'XLSX' }) =>
+      reportsApi.exportReport(id, format, dateRange),
   })
 }

@@ -21,7 +21,7 @@ const categories: Array<'All' | RecommendationCategory> = [
 const statuses: Array<'All' | RecommendationStatus> = ['All', 'Open', 'Accepted', 'Done', 'Ignored']
 
 export function RecommendationsPage() {
-  const recommendationsQuery = useRecommendationsQuery()
+  const { data: recommendations, isLoading, isError, refetch } = useRecommendationsQuery()
   const updateRecommendation = useUpdateRecommendationMutation()
   const { t } = useI18n()
   const [severity, setSeverity] = useState<(typeof severities)[number]>('All')
@@ -29,18 +29,18 @@ export function RecommendationsPage() {
   const [status, setStatus] = useState<(typeof statuses)[number]>('All')
 
   const filteredRecommendations = useMemo(() => {
-    if (!recommendationsQuery.data) {
+    if (!recommendations) {
       return []
     }
 
-    return recommendationsQuery.data.filter((recommendation) => {
+    return recommendations.filter((recommendation) => {
       const severityMatches = severity === 'All' || recommendation.severity === severity
       const categoryMatches = category === 'All' || recommendation.category === category
       const statusMatches = status === 'All' || recommendation.status === status
 
       return severityMatches && categoryMatches && statusMatches
     })
-  }, [category, recommendationsQuery.data, severity, status])
+  }, [category, recommendations, severity, status])
 
   const handleStatusChange = (id: string, nextStatus: RecommendationStatus) => {
     updateRecommendation.mutate(
@@ -52,15 +52,15 @@ export function RecommendationsPage() {
     )
   }
 
-  if (recommendationsQuery.isLoading) {
+  if (isLoading) {
     return <PageLoader />
   }
 
-  if (recommendationsQuery.isError || !recommendationsQuery.data) {
+  if (isError || !recommendations) {
     return (
       <ErrorState
         description="Recommendation center could not be loaded."
-        onAction={() => recommendationsQuery.refetch()}
+        onAction={() => refetch()}
         title="Recommendations unavailable"
       />
     )
@@ -71,21 +71,21 @@ export function RecommendationsPage() {
       <PageHeader
         actions={
           <>
-            <select className="h-9 rounded-md border bg-card px-3 text-sm" onChange={(event) => setSeverity(event.target.value as typeof severity)} value={severity}>
+            <select className="h-9 rounded-md border bg-card px-3 text-sm" onChange={(event) => setSeverity(event.target.value as RecommendationSeverity)} value={severity}>
               {severities.map((option) => (
                 <option key={option} value={option}>
                   {t(option)}
                 </option>
               ))}
             </select>
-            <select className="h-9 rounded-md border bg-card px-3 text-sm" onChange={(event) => setCategory(event.target.value as typeof category)} value={category}>
+            <select className="h-9 rounded-md border bg-card px-3 text-sm" onChange={(event) => setCategory(event.target.value as RecommendationCategory)} value={category}>
               {categories.map((option) => (
                 <option key={option} value={option}>
                   {t(option)}
                 </option>
               ))}
             </select>
-            <select className="h-9 rounded-md border bg-card px-3 text-sm" onChange={(event) => setStatus(event.target.value as typeof status)} value={status}>
+            <select className="h-9 rounded-md border bg-card px-3 text-sm" onChange={(event) => setStatus(event.target.value as RecommendationStatus)} value={status}>
               {statuses.map((option) => (
                 <option key={option} value={option}>
                   {t(option)}

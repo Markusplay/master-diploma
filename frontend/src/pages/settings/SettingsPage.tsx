@@ -1,5 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table'
-import { Bell, Building2, KeyRound, Palette, SlidersHorizontal, UserCog, Users } from 'lucide-react'
+import { Building2, KeyRound, Palette, SlidersHorizontal, UserCog, Users } from 'lucide-react'
 import { PageHeader } from '@/widgets/layout/PageHeader'
 import { useThemeStore } from '@/features/theme/model/theme-store'
 import { useSettingsQuery } from '@/shared/api/queries'
@@ -15,9 +15,7 @@ const settingsTabs = [
   { label: 'General', icon: Building2 },
   { label: 'Users', icon: Users },
   { label: 'Roles', icon: KeyRound },
-  { label: 'Notifications', icon: Bell },
   { label: 'KPIs', icon: SlidersHorizontal },
-  { label: 'Integrations', icon: UserCog },
   { label: 'Profile', icon: UserCog },
   { label: 'Theme', icon: Palette },
 ]
@@ -53,7 +51,7 @@ export function SettingsPage() {
   return (
     <div>
       <PageHeader
-        description="Workspace configuration, access model, alerts, KPI targets, integrations, profile, and theme."
+        description="Workspace configuration, access model, alerts, KPI targets, profile, and theme."
         title="Settings"
       />
 
@@ -109,20 +107,6 @@ export function SettingsPage() {
                       ))}
                     </div>
                   </div>
-                ))}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Notifications</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {settingsQuery.data.notificationRules.map((rule) => (
-                  <label className="flex items-center justify-between rounded-md border p-3" key={rule.id}>
-                    <span className="font-medium">{t(rule.name)}</span>
-                    <input checked={rule.enabled} readOnly type="checkbox" />
-                  </label>
                 ))}
               </CardContent>
             </Card>

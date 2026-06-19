@@ -1,14 +1,11 @@
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
 import {
-  Bell,
-  CalendarDays,
   ChevronDown,
   Languages,
   LogOut,
   Menu,
   Moon,
   PanelLeftClose,
-  Search,
   Sun,
   X,
 } from 'lucide-react'
@@ -16,11 +13,11 @@ import { useMemo, useState } from 'react'
 import { useAuthStore } from '@/features/auth/model/auth-store'
 import { useThemeStore } from '@/features/theme/model/theme-store'
 import { useWorkspaceStore } from '@/features/workspace/model/workspace-store'
-import { dateRanges, navigationItems, notificationItems } from '@/shared/config/navigation'
+import { DateRangePicker } from '@/features/workspace/ui/DateRangePicker'
+import { navigationItems } from '@/shared/config/navigation'
 import type { LocaleCode } from '@/shared/i18n/config'
 import { useI18n } from '@/shared/i18n/use-i18n'
 import { cn } from '@/shared/lib/cn'
-import type { DateRangeOption } from '@/shared/types/product-analytics'
 import { Button } from '@/shared/ui/button'
 
 export function AppShell() {
@@ -130,32 +127,13 @@ export function AppShell() {
             </div>
 
             <div className="flex flex-col gap-2 md:flex-row md:items-center">
-              <label className="relative block md:w-72">
-                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <span className="sr-only">{t('Global search')}</span>
-                <input
-                  className="h-9 w-full rounded-md border bg-card pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
-                  placeholder={t('Search events, users, reports')}
-                  type="search"
-                />
-              </label>
-
-              <label className="relative">
-                <CalendarDays className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <span className="sr-only">{t('Date range selector')}</span>
-                <select
-                  className="h-9 min-w-40 appearance-none rounded-md border bg-card pl-9 pr-8 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
-                  onChange={(event) => setDateRange(event.target.value as DateRangeOption)}
-                  value={dateRange}
-                >
-                  {dateRanges.map((range) => (
-                    <option key={range.value} value={range.value}>
-                      {t(range.label)}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              </label>
+              <DateRangePicker
+                dateRange={dateRange}
+                endLabel={t('End date')}
+                label={t('Date range selector')}
+                onChange={setDateRange}
+                startLabel={t('Start date')}
+              />
 
               <label className="relative">
                 <Languages className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -173,28 +151,6 @@ export function AppShell() {
                 </select>
                 <ChevronDown className="pointer-events-none absolute right-2 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               </label>
-
-              <details className="group relative">
-                <summary className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-md border bg-card transition-colors hover:bg-accent">
-                  <Bell className="size-4" />
-                  <span className="absolute right-1 top-1 size-2 rounded-full bg-rose-500" />
-                </summary>
-                <div className="absolute right-0 mt-2 w-80 rounded-lg border bg-popover p-2 text-popover-foreground shadow-lg">
-                  {notificationItems.map((item) => {
-                    const Icon = item.icon
-
-                    return (
-                      <div className="flex gap-3 rounded-md p-3 hover:bg-muted" key={item.label}>
-                        <Icon className="mt-0.5 size-4 text-primary" />
-                        <div>
-                          <p className="text-sm font-medium">{t(item.label)}</p>
-                          <p className="text-xs text-muted-foreground">{item.meta}</p>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              </details>
 
               <Button aria-label="Toggle theme" onClick={toggleTheme} size="icon" type="button" variant="outline">
                 {theme === 'dark' ? <Sun /> : <Moon />}

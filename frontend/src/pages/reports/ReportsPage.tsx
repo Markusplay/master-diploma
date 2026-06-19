@@ -33,8 +33,8 @@ export function ReportsPage() {
     exportReport.mutate(
       { id: selectedReport.id, format },
       {
-        onSuccess: () => toast.success(t('{format} export prepared', { format })),
-        onError: () => toast.error(t('Report export could not be prepared')),
+        onSuccess: ({ fileName }) => toast.success(t('{format} export downloaded', { format: fileName })),
+        onError: () => toast.error(t('Report export could not be downloaded')),
       },
     )
   }

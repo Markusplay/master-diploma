@@ -9,6 +9,7 @@ import {
 import { getMainDefinition } from '@apollo/client/utilities'
 
 export const GRAPHQL_API_URL = import.meta.env.VITE_GRAPHQL_URL || 'http://localhost:4000/graphql'
+export const API_BASE_URL = GRAPHQL_API_URL.replace(/\/graphql\/?$/, '')
 
 const authLink = new ApolloLink((operation, forward) => {
   const token = localStorage.getItem('auth_token')
