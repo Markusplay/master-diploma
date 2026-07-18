@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
 import { AppShell } from '@/app/layouts/AppShell'
 import { useAuthStore } from '@/features/auth/model/auth-store'
+import { SeedVariantsPage } from '@/pages/admin/SeedVariantsPage'
 import { AuthPage } from '@/pages/auth/AuthPage'
 import { CohortsPage } from '@/pages/cohorts/CohortsPage'
 import { EventsPage } from '@/pages/events/EventsPage'
@@ -15,13 +16,38 @@ import { RetentionPage } from '@/pages/retention/RetentionPage'
 import { RevenuePage } from '@/pages/revenue/RevenuePage'
 import { SegmentsPage } from '@/pages/segments/SegmentsPage'
 import { SettingsPage } from '@/pages/settings/SettingsPage'
+import { isLocaleCode } from '@/shared/i18n/config'
+import { pathWithLocale, preferredLocale } from '@/shared/i18n/locale-routing'
+import { i18n } from '@/shared/i18n/i18n'
 
 const rootRoute = createRootRoute({
+  component: () => <Outlet />,
+  beforeLoad: ({ location }) => {
+    const locale = location.pathname.split('/').filter(Boolean)[0]
+
+    if (!isLocaleCode(locale)) {
+      throw redirect({ to: pathWithLocale(location.pathname, preferredLocale()) })
+    }
+  },
+})
+
+const localeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '$locale',
+  beforeLoad: ({ params }) => {
+    if (!isLocaleCode(params.locale)) {
+      throw redirect({ to: pathWithLocale('/', preferredLocale()) })
+    }
+
+    if (i18n.resolvedLanguage !== params.locale) {
+      void i18n.changeLanguage(params.locale)
+    }
+  },
   component: () => <Outlet />,
 })
 
 const authRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => localeRoute,
   path: 'auth/$mode',
   component: AuthRouteComponent,
 })
@@ -34,15 +60,15 @@ function AuthRouteComponent() {
 }
 
 const protectedRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => localeRoute,
   id: '_protected',
-  beforeLoad: () => {
+  beforeLoad: ({ params }) => {
     const token = useAuthStore.getState().token || localStorage.getItem('auth_token')
 
     if (!token) {
       throw redirect({
-        to: '/auth/$mode',
-        params: { mode: 'login' },
+        to: '/$locale/auth/$mode',
+        params: { locale: params.locale, mode: 'login' },
       })
     }
   },
@@ -127,22 +153,31 @@ const settingsRoute = createRoute({
   component: SettingsPage,
 })
 
+const seedVariantsRoute = createRoute({
+  getParentRoute: () => protectedRoute,
+  path: 'admin/seed-variants',
+  component: SeedVariantsPage,
+})
+
 const routeTree = rootRoute.addChildren([
-  authRoute,
-  protectedRoute.addChildren([
-    overviewRoute,
-    eventsRoute,
-    funnelsRoute,
-    retentionRoute,
-    cohortsRoute,
-    segmentsRoute,
-    featureUsageRoute,
-    experimentsRoute,
-    revenueRoute,
-    forecastsRoute,
-    recommendationsRoute,
-    reportsRoute,
-    settingsRoute,
+  localeRoute.addChildren([
+    authRoute,
+    protectedRoute.addChildren([
+      overviewRoute,
+      eventsRoute,
+      funnelsRoute,
+      retentionRoute,
+      cohortsRoute,
+      segmentsRoute,
+      featureUsageRoute,
+      experimentsRoute,
+      revenueRoute,
+      forecastsRoute,
+      recommendationsRoute,
+      reportsRoute,
+      settingsRoute,
+      seedVariantsRoute,
+    ]),
   ]),
 ])
 

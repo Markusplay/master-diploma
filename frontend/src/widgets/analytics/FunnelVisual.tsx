@@ -1,4 +1,5 @@
 import { ArrowDown } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import { useI18n } from '@/shared/i18n/use-i18n'
 import { formatNumber, formatPercent } from '@/shared/lib/format'
 import type { FunnelStep } from '@/shared/types/product-analytics'
@@ -21,7 +22,7 @@ export function FunnelVisual({ steps }: FunnelVisualProps) {
           <div className="space-y-2" key={step.id}>
             <div
               className="mx-auto rounded-lg border bg-card p-4 shadow-sm transition-colors hover:bg-muted/40"
-              style={{ width: `${width}%` }}
+              style={{ width: `${width}%` } as CSSProperties}
             >
               <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                 <div>

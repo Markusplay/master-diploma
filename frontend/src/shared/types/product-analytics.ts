@@ -2,7 +2,7 @@ export type UserRole = 'Admin' | 'Product Manager' | 'Analyst'
 export type KpiStatus = 'Good' | 'Warning' | 'Critical'
 export type HealthLevel = 'Poor' | 'Average' | 'Good' | 'Excellent'
 export type RecommendationSeverity = 'Low' | 'Medium' | 'High' | 'Critical'
-export type RecommendationStatus = 'Open' | 'Accepted' | 'Done' | 'Ignored'
+export type RecommendationStatus = 'Open' | 'Accepted' | 'Rejected' | 'Done' | 'Ignored'
 export type RecommendationCategory =
   | 'Acquisition'
   | 'Activation'
@@ -230,16 +230,30 @@ export interface ForecastMetric {
   actualVsForecast: ChartPoint[]
 }
 
+export interface RecommendationVariable {
+  key: string
+  value: string
+}
+
+export interface RecommendationEvidence {
+  labelKey: string
+  value: string
+  tone?: string
+}
+
 export interface Recommendation {
   id: string
-  title: string
+  type: string
+  titleKey: string
+  reasonKey: string
+  actionKey: string
+  impactKey: string
+  relatedKpiKey: string
+  variables: RecommendationVariable[]
+  evidence: RecommendationEvidence[]
   category: RecommendationCategory
   severity: RecommendationSeverity
   confidence: number
-  description: string
-  suggestedAction: string
-  businessImpact: string
-  relatedKpi: string
   status: RecommendationStatus
 }
 
@@ -272,4 +286,32 @@ export interface SettingsPayload {
   roles: Array<{ role: UserRole; permissions: string[] }>
   notificationRules: Array<{ id: string; name: string; enabled: boolean }>
   kpiTargets: Array<{ kpi: string; target: string; owner: string }>
+}
+
+export interface SeedVariantMetrics {
+  dau: number
+  wau: number
+  mau: number
+  signups: number
+  activationRate: number
+  paidConversionRate: number
+  retentionDay30: number
+  churnRate: number
+  mrr: number
+  arr: number
+  ltv: number
+  payingUsers: number
+  healthScore: number
+}
+
+export interface SeedVariantSummary {
+  id: string
+  name: string
+  description: string
+  qualityLabel: string
+  metrics: SeedVariantMetrics
+}
+
+export interface AppliedSeedVariant extends SeedVariantSummary {
+  appliedAt: string
 }

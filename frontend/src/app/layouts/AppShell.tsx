@@ -16,6 +16,7 @@ import { useWorkspaceStore } from '@/features/workspace/model/workspace-store'
 import { DateRangePicker } from '@/features/workspace/ui/DateRangePicker'
 import { navigationItems } from '@/shared/config/navigation'
 import type { LocaleCode } from '@/shared/i18n/config'
+import { localeFromPathname, pathWithoutLocale, pathWithLocale } from '@/shared/i18n/locale-routing'
 import { useI18n } from '@/shared/i18n/use-i18n'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
@@ -23,6 +24,7 @@ import { Button } from '@/shared/ui/button'
 export function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const routePath = pathWithoutLocale(pathname)
   const navigate = useNavigate()
   const user = useAuthStore((state) => state.user)
   const logout = useAuthStore((state) => state.logout)
@@ -31,15 +33,21 @@ export function AppShell() {
   const dateRange = useWorkspaceStore((state) => state.dateRange)
   const setDateRange = useWorkspaceStore((state) => state.setDateRange)
   const { locale, localeOptions, setLocale, t } = useI18n()
+  const routeLocale = localeFromPathname(pathname) ?? locale
 
   const currentPage = useMemo(
-    () => t(navigationItems.find((item) => item.to === pathname)?.label ?? 'Overview'),
-    [pathname, t],
+    () => t(navigationItems.find((item) => item.to === routePath)?.label ?? 'Overview'),
+    [routePath, t],
   )
 
   const handleLogout = () => {
     logout()
-    navigate({ to: '/auth/$mode', params: { mode: 'login' } })
+    navigate({ to: '/$locale/auth/$mode', params: { locale: routeLocale, mode: 'login' } })
+  }
+
+  const handleLocaleChange = (nextLocale: LocaleCode) => {
+    setLocale(nextLocale)
+    navigate({ to: pathWithLocale(pathname, nextLocale) })
   }
 
   return (
@@ -52,7 +60,7 @@ export function AppShell() {
       >
         <aside className="flex h-full flex-col">
           <div className="flex h-16 items-center justify-between border-b px-4">
-            <Link className="flex items-center gap-3" onClick={() => setSidebarOpen(false)} to="/">
+            <Link className="flex items-center gap-3" onClick={() => setSidebarOpen(false)} params={{ locale: routeLocale }} to="/$locale">
               <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                 <PanelLeftClose className="size-5" />
               </div>
@@ -76,7 +84,7 @@ export function AppShell() {
           <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
             {navigationItems.map((item) => {
               const Icon = item.icon
-              const active = item.to === '/' ? pathname === '/' : pathname.startsWith(item.to)
+              const active = item.to === '/' ? routePath === '/' : routePath.startsWith(item.to)
 
               return (
                 <Link
@@ -86,7 +94,7 @@ export function AppShell() {
                   )}
                   key={item.to}
                   onClick={() => setSidebarOpen(false)}
-                  to={item.to}
+                  to={pathWithLocale(item.to, routeLocale)}
                 >
                   <Icon className="size-4" />
                   <span>{t(item.label)}</span>
@@ -140,7 +148,7 @@ export function AppShell() {
                 <span className="sr-only">{t('Language selector')}</span>
                 <select
                   className="h-9 min-w-36 appearance-none rounded-md border bg-card pl-9 pr-8 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
-                  onChange={(event) => setLocale(event.target.value as LocaleCode)}
+                  onChange={(event) => handleLocaleChange(event.target.value as LocaleCode)}
                   value={locale}
                 >
                   {localeOptions.map((option) => (

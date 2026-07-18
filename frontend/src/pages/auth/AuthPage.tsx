@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { BarChart3, ChevronDown, Languages, Loader2, Lock, Mail, UserRound } from 'lucide-react'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { useAuthStore } from '@/features/auth/model/auth-store'
 import type { LocaleCode } from '@/shared/i18n/config'
+import { localeFromPathname, pathWithLocale } from '@/shared/i18n/locale-routing'
 import { useI18n } from '@/shared/i18n/use-i18n'
 import type { UserRole } from '@/shared/types/product-analytics'
 import { Button } from '@/shared/ui/button'
@@ -68,7 +69,9 @@ const copyByMode: Record<AuthMode, { title: string; description: string; button:
 
 export function AuthPage({ mode }: AuthPageProps) {
   const navigate = useNavigate()
+  const pathname = useRouterState({ select: (state) => state.location.pathname })
   const { locale, localeOptions, setLocale, t } = useI18n()
+  const routeLocale = localeFromPathname(pathname) ?? locale
   const login = useAuthStore((state) => state.login)
   const registerUser = useAuthStore((state) => state.register)
   const forgotPassword = useAuthStore((state) => state.forgotPassword)
@@ -105,7 +108,7 @@ export function AuthPage({ mode }: AuthPageProps) {
       if (mode === 'forgot') {
         await forgotPassword(values.email)
         toast.success(t('Password recovery instructions were sent', { email: values.email }))
-        navigate({ to: '/auth/$mode', params: { mode: 'login' } })
+        navigate({ to: '/$locale/auth/$mode', params: { locale: routeLocale, mode: 'login' } })
         return
       }
 
@@ -117,13 +120,13 @@ export function AuthPage({ mode }: AuthPageProps) {
           role: values.role ?? 'Analyst',
         })
         toast.success(t('Account created'))
-        navigate({ to: '/' })
+        navigate({ to: '/$locale', params: { locale: routeLocale } })
         return
       }
 
       await login({ email: values.email, password: values.password ?? '' })
       toast.success(t('Signed in'))
-      navigate({ to: '/' })
+      navigate({ to: '/$locale', params: { locale: routeLocale } })
     } catch (error) {
       toast.error(error instanceof Error ? t(error.message) : t('Authentication failed'))
     }
@@ -138,7 +141,12 @@ export function AuthPage({ mode }: AuthPageProps) {
         <span className="sr-only">{t('Language selector')}</span>
         <select
           className="h-9 min-w-36 appearance-none rounded-md border bg-card pl-9 pr-8 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
-          onChange={(event) => setLocale(event.target.value as LocaleCode)}
+          onChange={(event) => {
+            const nextLocale = event.target.value as LocaleCode
+
+            setLocale(nextLocale)
+            navigate({ to: pathWithLocale(pathname, nextLocale) })
+          }}
           value={locale}
         >
           {localeOptions.map((option) => (
@@ -231,18 +239,18 @@ export function AuthPage({ mode }: AuthPageProps) {
         <CardFooter className="flex flex-col gap-2 text-sm">
           {mode === 'login' ? (
             <>
-              <Link className="text-primary hover:underline" params={{ mode: 'forgot' }} to="/auth/$mode">
+              <Link className="text-primary hover:underline" params={{ locale: routeLocale, mode: 'forgot' }} to="/$locale/auth/$mode">
                 {t('Forgot password?')}
               </Link>
               <span className="text-muted-foreground">
                 {t('Need an account?')}{' '}
-                <Link className="text-primary hover:underline" params={{ mode: 'register' }} to="/auth/$mode">
+                <Link className="text-primary hover:underline" params={{ locale: routeLocale, mode: 'register' }} to="/$locale/auth/$mode">
                   {t('Register')}
                 </Link>
               </span>
             </>
           ) : (
-            <Link className="text-primary hover:underline" params={{ mode: 'login' }} to="/auth/$mode">
+            <Link className="text-primary hover:underline" params={{ locale: routeLocale, mode: 'login' }} to="/$locale/auth/$mode">
               {t('Back to sign in')}
             </Link>
           )}

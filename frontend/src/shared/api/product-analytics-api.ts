@@ -22,7 +22,10 @@ import type {
   User,
   DateRange,
   ForecastHorizonDays,
+  AppliedSeedVariant,
+  SeedVariantSummary,
 } from '@/shared/types/product-analytics'
+import type { LocaleCode } from '@/shared/i18n/config'
 
 type DateRangeVariables = {
   dateRange: DateRange
@@ -205,11 +208,12 @@ export const reportsApi = {
       {},
       (data) => data.reports,
     ),
-  exportReport: async (id: string, format: ReportExportFormat, dateRange: DateRange) => {
+  exportReport: async (id: string, format: ReportExportFormat, dateRange: DateRange, locale: LocaleCode) => {
     const params = new URLSearchParams({
       format: format.toLowerCase(),
       startDate: dateRange.startDate,
       endDate: dateRange.endDate,
+      locale,
     })
     const response = await fetch(`${API_BASE_URL}/reports/${encodeURIComponent(id)}/export?${params.toString()}`, {
       headers: authHeaders(),
@@ -236,4 +240,30 @@ export const settingsApi = {
       {},
       (data) => data.settings,
     ),
+}
+
+export const seedVariantsApi = {
+  getVariants: async () => {
+    const response = await fetch(`${API_BASE_URL}/admin/seed-variants`, {
+      headers: authHeaders(),
+    })
+
+    if (!response.ok) {
+      throw new Error(`Seed variants request failed with status ${response.status}`)
+    }
+
+    return (await response.json()) as SeedVariantSummary[]
+  },
+  applyVariant: async (id: string) => {
+    const response = await fetch(`${API_BASE_URL}/admin/seed-variants/${encodeURIComponent(id)}/apply`, {
+      headers: authHeaders(),
+      method: 'POST',
+    })
+
+    if (!response.ok) {
+      throw new Error(`Seed variant apply failed with status ${response.status}`)
+    }
+
+    return (await response.json()) as AppliedSeedVariant
+  },
 }

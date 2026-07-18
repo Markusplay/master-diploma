@@ -12,10 +12,12 @@ import {
   retentionApi,
   revenueApi,
   segmentsApi,
+  seedVariantsApi,
   settingsApi,
 } from '@/shared/api/product-analytics-api'
 import { useWorkspaceStore } from '@/features/workspace/model/workspace-store'
-import type { DateRange, ForecastHorizonDays, RecommendationStatus } from '@/shared/types/product-analytics'
+import { useI18n } from '@/shared/i18n/use-i18n'
+import type { DateRange, ForecastHorizonDays, Recommendation, RecommendationStatus } from '@/shared/types/product-analytics'
 
 function dateRangeKey(dateRange: DateRange) {
   return `${dateRange.startDate}:${dateRange.endDate}`
@@ -36,6 +38,7 @@ export const queryKeys = {
   recommendations: ['recommendations'] as const,
   reports: ['reports'] as const,
   settings: ['settings'] as const,
+  seedVariants: ['admin', 'seed-variants'] as const,
 }
 
 export function useOverviewQuery() {
@@ -113,20 +116,65 @@ export function useSettingsQuery() {
   return useQuery({ queryKey: queryKeys.settings, queryFn: settingsApi.getSettings })
 }
 
+export function useSeedVariantsQuery() {
+  return useQuery({ queryKey: queryKeys.seedVariants, queryFn: seedVariantsApi.getVariants })
+}
+
 export function useUpdateRecommendationMutation() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: ['recommendations', 'updateStatus'],
     mutationFn: ({ id, status }: { id: string; status: RecommendationStatus }) => recommendationsApi.updateStatus(id, status),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.recommendations }),
+    onMutate: async ({ id, status }) => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.recommendations })
+
+      const previousRecommendations = queryClient.getQueryData<Recommendation[]>(queryKeys.recommendations)
+
+      queryClient.setQueryData<Recommendation[]>(queryKeys.recommendations, (recommendations) =>
+        recommendations?.map((recommendation) =>
+          recommendation.id === id
+            ? {
+                ...recommendation,
+                status,
+              }
+            : recommendation,
+        ),
+      )
+
+      return { previousRecommendations }
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previousRecommendations) {
+        queryClient.setQueryData(queryKeys.recommendations, context.previousRecommendations)
+      }
+    },
+    onSuccess: (updatedRecommendation) => {
+      queryClient.setQueryData<Recommendation[]>(queryKeys.recommendations, (recommendations) =>
+        recommendations?.map((recommendation) =>
+          recommendation.id === updatedRecommendation.id ? updatedRecommendation : recommendation,
+        ),
+      )
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.recommendations }),
   })
 }
 
 export function useExportReportMutation() {
   const dateRange = useWorkspaceStore((state) => state.dateRange)
+  const { locale } = useI18n()
 
   return useMutation({
     mutationFn: ({ id, format }: { id: string; format: 'PDF' | 'CSV' | 'XLSX' }) =>
-      reportsApi.exportReport(id, format, dateRange),
+      reportsApi.exportReport(id, format, dateRange, locale),
+  })
+}
+
+export function useApplySeedVariantMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: string) => seedVariantsApi.applyVariant(id),
+    onSuccess: () => queryClient.invalidateQueries(),
   })
 }

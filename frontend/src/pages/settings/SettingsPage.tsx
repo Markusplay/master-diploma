@@ -1,12 +1,10 @@
 import type { ColumnDef } from '@tanstack/react-table'
-import { Building2, KeyRound, Palette, SlidersHorizontal, UserCog, Users } from 'lucide-react'
+import { Building2, KeyRound, SlidersHorizontal, UserCog, Users } from 'lucide-react'
 import { PageHeader } from '@/widgets/layout/PageHeader'
-import { useThemeStore } from '@/features/theme/model/theme-store'
 import { useSettingsQuery } from '@/shared/api/queries'
 import { useI18n } from '@/shared/i18n/use-i18n'
 import type { SettingsUser } from '@/shared/types/product-analytics'
 import { Badge } from '@/shared/ui/badge'
-import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { DataTable } from '@/shared/ui/data-table'
 import { ErrorState, PageLoader } from '@/shared/ui/page-state'
@@ -17,7 +15,6 @@ const settingsTabs = [
   { label: 'Roles', icon: KeyRound },
   { label: 'KPIs', icon: SlidersHorizontal },
   { label: 'Profile', icon: UserCog },
-  { label: 'Theme', icon: Palette },
 ]
 
 const generalLabels: Record<string, string> = {
@@ -37,8 +34,6 @@ const userColumns: ColumnDef<SettingsUser, unknown>[] = [
 export function SettingsPage() {
   const settingsQuery = useSettingsQuery()
   const { t } = useI18n()
-  const theme = useThemeStore((state) => state.theme)
-  const setTheme = useThemeStore((state) => state.setTheme)
 
   if (settingsQuery.isLoading) {
     return <PageLoader />
@@ -51,7 +46,7 @@ export function SettingsPage() {
   return (
     <div>
       <PageHeader
-        description="Workspace configuration, access model, alerts, KPI targets, profile, and theme."
+        description="Workspace configuration, access model, alerts, KPI targets, and profile."
         title="Settings"
       />
 
@@ -123,20 +118,6 @@ export function SettingsPage() {
                     <span className="text-muted-foreground">{t(target.owner)}</span>
                   </div>
                 ))}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Theme</CardTitle>
-              </CardHeader>
-              <CardContent className="flex gap-2">
-                <Button onClick={() => setTheme('light')} type="button" variant={theme === 'light' ? 'default' : 'outline'}>
-                  Light
-                </Button>
-                <Button onClick={() => setTheme('dark')} type="button" variant={theme === 'dark' ? 'default' : 'outline'}>
-                  Dark
-                </Button>
               </CardContent>
             </Card>
           </div>

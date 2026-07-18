@@ -3,6 +3,7 @@ import {
   Activity,
   BarChart3,
   Blocks,
+  DatabaseZap,
   FlaskConical,
   Gauge,
   GitFork,
@@ -29,6 +30,7 @@ export type AppRoutePath =
   | '/recommendations'
   | '/reports'
   | '/settings'
+  | '/admin/seed-variants'
 
 export interface NavigationItem {
   label: string
@@ -50,4 +52,5 @@ export const navigationItems: NavigationItem[] = [
   { label: 'Recommendations', to: '/recommendations', icon: Sparkles },
   { label: 'Reports', to: '/reports', icon: BarChart3 },
   { label: 'Settings', to: '/settings', icon: Settings },
+  { label: 'Seed Data', to: '/admin/seed-variants', icon: DatabaseZap },
 ]

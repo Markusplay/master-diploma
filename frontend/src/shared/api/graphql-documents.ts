@@ -66,14 +66,24 @@ const kpiMetricFields = gql`
 const recommendationFields = gql`
   fragment RecommendationFields on Recommendation {
     id
-    title
+    type
+    titleKey
+    reasonKey
+    actionKey
+    impactKey
+    relatedKpiKey
+    variables {
+      key
+      value
+    }
+    evidence {
+      labelKey
+      value
+      tone
+    }
     category
     severity
     confidence
-    description
-    suggestedAction
-    businessImpact
-    relatedKpi
     status
   }
 `
@@ -378,7 +388,7 @@ export const graphqlDocuments = {
   `,
   updateRecommendationStatus: gql`
     ${recommendationFields}
-    mutation UpdateRecommendationStatus($id: ID!, $status: RecommendationStatus!) {
+    mutation UpdateRecommendationStatus($id: ID!, $status: String!) {
       updateRecommendationStatus(id: $id, status: $status) {
         ...RecommendationFields
       }
