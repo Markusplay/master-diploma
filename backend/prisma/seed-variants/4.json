@@ -1,0 +1,28 @@
+{
+  "id": "4",
+  "name": "Variant 4 - At-risk product health",
+  "description": "Weak activation, declining retention, higher churn, and low engagement that produce urgent recommendations.",
+  "qualityLabel": "Weak",
+  "trendStartFactor": 0.9,
+  "metrics": {
+    "dau": 8400,
+    "wau": 23600,
+    "mau": 38500,
+    "signups": 7600,
+    "activationRate": 47,
+    "paidConversionRate": 24,
+    "retentionDay30": 30,
+    "churnRate": 6.4,
+    "mrr": 78000,
+    "arr": 936000,
+    "ltv": 330,
+    "payingUsers": 1850,
+    "healthScore": 57
+  },
+  "features": [
+    { "id": "feat-ai", "feature": "AI Assistant", "adoption": 27, "engagement": 44, "retention": 42, "users": 11800, "status": "Warning" },
+    { "id": "feat-export", "feature": "Export", "adoption": 59, "engagement": 35, "retention": 44, "users": 22600, "status": "Warning" },
+    { "id": "feat-collab", "feature": "Collaboration", "adoption": 41, "engagement": 53, "retention": 50, "users": 15800, "status": "Warning" },
+    { "id": "feat-notifications", "feature": "Notifications", "adoption": 24, "engagement": 21, "retention": 22, "users": 9100, "status": "Critical" }
+  ]
+}

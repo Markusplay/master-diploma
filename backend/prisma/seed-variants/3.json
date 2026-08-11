@@ -1,0 +1,28 @@
+{
+  "id": "3",
+  "name": "Variant 3 - Baseline mixed performance",
+  "description": "Middle dataset similar to the default demo: healthy revenue with activation and feature-risk recommendations.",
+  "qualityLabel": "Average",
+  "trendStartFactor": 0.78,
+  "metrics": {
+    "dau": 12000,
+    "wau": 32400,
+    "mau": 50000,
+    "signups": 9200,
+    "activationRate": 58.4,
+    "paidConversionRate": 31.8,
+    "retentionDay30": 42,
+    "churnRate": 3.7,
+    "mrr": 120000,
+    "arr": 1440000,
+    "ltv": 520,
+    "payingUsers": 2860,
+    "healthScore": 78
+  },
+  "features": [
+    { "id": "feat-ai", "feature": "AI Assistant", "adoption": 38, "engagement": 67, "retention": 61, "users": 19000, "status": "Warning" },
+    { "id": "feat-export", "feature": "Export", "adoption": 72, "engagement": 44, "retention": 53, "users": 36000, "status": "Good" },
+    { "id": "feat-collab", "feature": "Collaboration", "adoption": 55, "engagement": 71, "retention": 69, "users": 27500, "status": "Good" },
+    { "id": "feat-notifications", "feature": "Notifications", "adoption": 31, "engagement": 29, "retention": 34, "users": 15500, "status": "Critical" }
+  ]
+}

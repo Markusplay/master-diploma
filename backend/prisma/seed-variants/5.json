@@ -1,0 +1,28 @@
+{
+  "id": "5",
+  "name": "Variant 5 - Critical product health",
+  "description": "Worst-case dataset with poor activation, severe churn, weak retention, and low feature engagement.",
+  "qualityLabel": "Worst",
+  "trendStartFactor": 1.08,
+  "metrics": {
+    "dau": 5600,
+    "wau": 15800,
+    "mau": 27100,
+    "signups": 6800,
+    "activationRate": 34,
+    "paidConversionRate": 15,
+    "retentionDay30": 18,
+    "churnRate": 10.2,
+    "mrr": 42000,
+    "arr": 504000,
+    "ltv": 190,
+    "payingUsers": 980,
+    "healthScore": 36
+  },
+  "features": [
+    { "id": "feat-ai", "feature": "AI Assistant", "adoption": 18, "engagement": 31, "retention": 25, "users": 6300, "status": "Critical" },
+    { "id": "feat-export", "feature": "Export", "adoption": 43, "engagement": 26, "retention": 31, "users": 11700, "status": "Warning" },
+    { "id": "feat-collab", "feature": "Collaboration", "adoption": 29, "engagement": 37, "retention": 34, "users": 8200, "status": "Critical" },
+    { "id": "feat-notifications", "feature": "Notifications", "adoption": 15, "engagement": 12, "retention": 11, "users": 4200, "status": "Critical" }
+  ]
+}

@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id             String   @id
+  name           String
+  email          String   @unique
+  role           String
+  createdAt      DateTime @map("created_at")
+  avatarInitials String   @map("avatar_initials")
+
+  @@map("users")
+}
+
+model AnalyticsDocument {
+  key       String   @id
+  payload   Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("analytics_documents")
+}
+
+model CohortRow {
+  id     String @id
+  cohort String
+  source String
+  plan   String
+  users  Int
+  week0  Float
+  week1  Float
+  week2  Float
+  week3  Float
+  week4  Float
+  month2 Float
+  month3 Float
+
+  @@map("cohort_rows")
+}
+
+model SegmentMetric {
+  id        String @id
+  segment   String
+  users     Int
+  retention Float
+  revenue   Float
+  churn     Float
+  ltv       Float
+
+  @@map("segment_metrics")
+}
+
+model ExperimentMetric {
+  id               String @id
+  name             String
+  startDate        String @map("start_date")
+  endDate          String @map("end_date")
+  variantA         String @map("variant_a")
+  variantB         String @map("variant_b")
+  conversion       Float
+  confidence       Float
+  winner           String
+  activationUplift Float  @map("activation_uplift")
+  revenueUplift    Float  @map("revenue_uplift")
+  retentionUplift  Float  @map("retention_uplift")
+  status           String
+
+  @@map("experiment_metrics")
+}
+
+model RecommendationState {
+  id        String   @id
+  type      String   @unique
+  status    String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("recommendation_states")
+}
+
+model Report {
+  id        String @id
+  name      String
+  type      String
+  owner     String
+  updatedAt String @map("updated_at")
+  status    String
+  preview   String
+
+  @@map("reports")
+}
+
+model SettingsRecord {
+  id                String @id
+  general           Json
+  users             Json
+  roles             Json
+  notificationRules Json   @map("notification_rules")
+  kpiTargets        Json   @map("kpi_targets")
+
+  @@map("settings")
+}

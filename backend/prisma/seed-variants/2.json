@@ -1,0 +1,28 @@
+{
+  "id": "2",
+  "name": "Variant 2 - Healthy growth",
+  "description": "Strong dataset with good revenue and retention, plus mild feature retention pressure.",
+  "qualityLabel": "Good",
+  "trendStartFactor": 0.86,
+  "metrics": {
+    "dau": 15000,
+    "wau": 43000,
+    "mau": 67000,
+    "signups": 10800,
+    "activationRate": 66,
+    "paidConversionRate": 42,
+    "retentionDay30": 50,
+    "churnRate": 2.4,
+    "mrr": 150000,
+    "arr": 1800000,
+    "ltv": 640,
+    "payingUsers": 3600,
+    "healthScore": 86
+  },
+  "features": [
+    { "id": "feat-ai", "feature": "AI Assistant", "adoption": 51, "engagement": 70, "retention": 64, "users": 26000, "status": "Good" },
+    { "id": "feat-export", "feature": "Export", "adoption": 78, "engagement": 58, "retention": 62, "users": 41000, "status": "Good" },
+    { "id": "feat-collab", "feature": "Collaboration", "adoption": 67, "engagement": 76, "retention": 71, "users": 36000, "status": "Good" },
+    { "id": "feat-notifications", "feature": "Notifications", "adoption": 44, "engagement": 48, "retention": 55, "users": 23000, "status": "Warning" }
+  ]
+}

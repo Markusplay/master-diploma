@@ -1,0 +1,28 @@
+{
+  "id": "1",
+  "name": "Variant 1 - Excellent product health",
+  "description": "Best-case dataset with strong activation, retention, revenue, feature usage, and low churn.",
+  "qualityLabel": "Best",
+  "trendStartFactor": 0.82,
+  "metrics": {
+    "dau": 18000,
+    "wau": 52000,
+    "mau": 82000,
+    "signups": 12500,
+    "activationRate": 74,
+    "paidConversionRate": 49,
+    "retentionDay30": 58,
+    "churnRate": 1.2,
+    "mrr": 185000,
+    "arr": 2220000,
+    "ltv": 760,
+    "payingUsers": 4200,
+    "healthScore": 94
+  },
+  "features": [
+    { "id": "feat-ai", "feature": "AI Assistant", "adoption": 62, "engagement": 76, "retention": 72, "users": 33000, "status": "Good" },
+    { "id": "feat-export", "feature": "Export", "adoption": 82, "engagement": 63, "retention": 70, "users": 47000, "status": "Good" },
+    { "id": "feat-collab", "feature": "Collaboration", "adoption": 77, "engagement": 82, "retention": 78, "users": 43000, "status": "Good" },
+    { "id": "feat-notifications", "feature": "Notifications", "adoption": 58, "engagement": 64, "retention": 68, "users": 31000, "status": "Good" }
+  ]
+}
