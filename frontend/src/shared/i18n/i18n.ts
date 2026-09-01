@@ -1,7 +1,6 @@
 import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
-import de from '@/shared/i18n/messages/de.json'
 import en from '@/shared/i18n/messages/en.json'
 import fr from '@/shared/i18n/messages/fr.json'
 import uk from '@/shared/i18n/messages/uk.json'
@@ -10,7 +9,6 @@ import { defaultLocale, isLocaleCode, localeStorageKey } from '@/shared/i18n/con
 const resources = {
   en: { translation: en },
   uk: { translation: uk },
-  de: { translation: de },
   fr: { translation: fr },
 } as const
 
