@@ -3,7 +3,6 @@ import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
 import de from '@/shared/i18n/messages/de.json'
 import en from '@/shared/i18n/messages/en.json'
-import es from '@/shared/i18n/messages/es.json'
 import fr from '@/shared/i18n/messages/fr.json'
 import uk from '@/shared/i18n/messages/uk.json'
 import { defaultLocale, isLocaleCode, localeStorageKey } from '@/shared/i18n/config'
@@ -13,7 +12,6 @@ const resources = {
   uk: { translation: uk },
   de: { translation: de },
   fr: { translation: fr },
-  es: { translation: es },
 } as const
 
 function syncDocumentLanguage(language: string | undefined) {
