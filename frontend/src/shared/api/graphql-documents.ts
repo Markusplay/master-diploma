@@ -67,17 +67,13 @@ const recommendationFields = gql`
   fragment RecommendationFields on Recommendation {
     id
     type
-    titleKey
-    reasonKey
-    actionKey
-    impactKey
-    relatedKpiKey
-    variables {
-      key
-      value
-    }
+    title
+    reason
+    action
+    impact
+    relatedKpi
     evidence {
-      labelKey
+      label
       value
       tone
     }

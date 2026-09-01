@@ -11,12 +11,10 @@ import {
 } from './analytics-date-range';
 import { PrismaService } from './prisma.service';
 import { ProductAnalyticsService } from './product-analytics.service';
-import {
-  type LocalizedRecommendation,
-  localizeRecommendation,
-  normalizeRecommendationLocale,
-} from './recommendation-localization';
-import type { DateRangeInput } from './product-analytics.types';
+import type {
+  DateRangeInput,
+  RecommendationPayload,
+} from './product-analytics.types';
 
 export type ReportExportFormat = 'PDF' | 'CSV' | 'XLSX';
 
@@ -32,7 +30,7 @@ interface ReportExportDataset {
   events: EventsAnalytics;
   revenue: RevenueAnalytics;
   retention: RetentionAnalytics;
-  recommendations: LocalizedRecommendation[];
+  recommendations: RecommendationPayload[];
   dateRange: DateRangeInput;
   generatedAt: Date;
 }
@@ -48,12 +46,10 @@ export class ReportExportService {
     id: string,
     formatInput?: string,
     dateRange?: DateRangeInput,
-    localeInput?: string,
   ): Promise<ReportExportFile> {
     const format = this.normalizeFormat(formatInput);
-    const locale = normalizeRecommendationLocale(localeInput);
     const normalizedDateRange = normalizeDateRangeInput(dateRange);
-    const data = await this.getExportDataset(id, normalizedDateRange, locale);
+    const data = await this.getExportDataset(id, normalizedDateRange);
     const baseFileName = `${this.slugify(data.report.name)}-${this.dateRangeSlug(data.dateRange)}`;
 
     if (format === 'PDF') {
@@ -83,7 +79,6 @@ export class ReportExportService {
   private async getExportDataset(
     id: string,
     dateRange: DateRangeInput,
-    locale: ReturnType<typeof normalizeRecommendationLocale>,
   ): Promise<ReportExportDataset> {
     const [report, overview, events, revenue, retention, recommendations] =
       await Promise.all([
@@ -101,9 +96,7 @@ export class ReportExportService {
       events,
       revenue,
       retention,
-      recommendations: recommendations.map((recommendation) =>
-        localizeRecommendation(recommendation, locale),
-      ),
+      recommendations,
       dateRange,
       generatedAt: new Date(),
     };

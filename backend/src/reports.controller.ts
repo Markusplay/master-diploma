@@ -21,14 +21,12 @@ export class ReportsController {
     @Query('format') format: string | undefined,
     @Query('startDate') startDate: string | undefined,
     @Query('endDate') endDate: string | undefined,
-    @Query('locale') locale: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ) {
     const exportFile = await this.reportExportService.generateReportExport(
       id,
       format,
       startDate && endDate ? { startDate, endDate } : undefined,
-      locale,
     );
 
     response.set({

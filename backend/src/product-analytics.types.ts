@@ -26,13 +26,8 @@ export interface RecommendationStatusInput {
   status: string;
 }
 
-export interface RecommendationVariable {
-  key: string;
-  value: string;
-}
-
 export interface RecommendationEvidence {
-  labelKey: string;
+  label: string;
   value: string;
   tone?: string;
 }
@@ -40,12 +35,11 @@ export interface RecommendationEvidence {
 export interface RecommendationPayload {
   id: string;
   type: string;
-  titleKey: string;
-  reasonKey: string;
-  actionKey: string;
-  impactKey: string;
-  relatedKpiKey: string;
-  variables: RecommendationVariable[];
+  title: string;
+  reason: string;
+  action: string;
+  impact: string;
+  relatedKpi: string;
   evidence: RecommendationEvidence[];
   category: string;
   severity: string;

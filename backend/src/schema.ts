@@ -242,13 +242,8 @@ export const typeDefs = `#graphql
     actualVsForecast: [ChartPoint!]!
   }
 
-  type RecommendationVariable {
-    key: String!
-    value: String!
-  }
-
   type RecommendationEvidence {
-    labelKey: String!
+    label: String!
     value: String!
     tone: String
   }
@@ -256,12 +251,11 @@ export const typeDefs = `#graphql
   type Recommendation {
     id: ID!
     type: String!
-    titleKey: String!
-    reasonKey: String!
-    actionKey: String!
-    impactKey: String!
-    relatedKpiKey: String!
-    variables: [RecommendationVariable!]!
+    title: String!
+    reason: String!
+    action: String!
+    impact: String!
+    relatedKpi: String!
     evidence: [RecommendationEvidence!]!
     category: String!
     severity: String!

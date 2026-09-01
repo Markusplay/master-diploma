@@ -16,7 +16,6 @@ import {
   settingsApi,
 } from '@/shared/api/product-analytics-api'
 import { useWorkspaceStore } from '@/features/workspace/model/workspace-store'
-import { useI18n } from '@/shared/i18n/use-i18n'
 import type { DateRange, ForecastHorizonDays, Recommendation, RecommendationStatus } from '@/shared/types/product-analytics'
 
 function dateRangeKey(dateRange: DateRange) {
@@ -162,11 +161,10 @@ export function useUpdateRecommendationMutation() {
 
 export function useExportReportMutation() {
   const dateRange = useWorkspaceStore((state) => state.dateRange)
-  const { locale } = useI18n()
 
   return useMutation({
     mutationFn: ({ id, format }: { id: string; format: 'PDF' | 'CSV' | 'XLSX' }) =>
-      reportsApi.exportReport(id, format, dateRange, locale),
+      reportsApi.exportReport(id, format, dateRange),
   })
 }
 

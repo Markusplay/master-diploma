@@ -230,13 +230,8 @@ export interface ForecastMetric {
   actualVsForecast: ChartPoint[]
 }
 
-export interface RecommendationVariable {
-  key: string
-  value: string
-}
-
 export interface RecommendationEvidence {
-  labelKey: string
+  label: string
   value: string
   tone?: string
 }
@@ -244,12 +239,11 @@ export interface RecommendationEvidence {
 export interface Recommendation {
   id: string
   type: string
-  titleKey: string
-  reasonKey: string
-  actionKey: string
-  impactKey: string
-  relatedKpiKey: string
-  variables: RecommendationVariable[]
+  title: string
+  reason: string
+  action: string
+  impact: string
+  relatedKpi: string
   evidence: RecommendationEvidence[]
   category: RecommendationCategory
   severity: RecommendationSeverity

@@ -5,10 +5,7 @@ import type {
   OverviewDashboard,
   RetentionAnalytics,
 } from '../analytics-date-range';
-import type {
-  RecommendationPayload,
-  RecommendationVariable,
-} from '../product-analytics.types';
+import type { RecommendationPayload } from '../product-analytics.types';
 
 export interface RecommendationStateSnapshot {
   id: string;
@@ -24,7 +21,7 @@ export interface RecommendationEngineInput {
 }
 
 interface FunnelStepRate {
-  key: string;
+  label: string;
   rate: number;
 }
 
@@ -99,35 +96,28 @@ export class RecommendationEngineService {
     return {
       id,
       type,
-      titleKey: 'recommendations.activationFriction.title',
-      reasonKey: 'recommendations.activationFriction.reason',
-      actionKey: 'recommendations.activationFriction.action',
-      impactKey: 'recommendations.activationFriction.impact',
-      relatedKpiKey: 'recommendations.kpi.activationRate',
-      variables: toVariables({
-        currentActivationRate: formatPercent(currentActivationRate),
-        targetActivationRate: formatPercent(targetActivationRate),
-        weakestStep: weakestStep.key,
-        weakestStepRate: formatPercent(weakestStep.rate),
-        latestPeriod: String(latestGrowthPoint.date ?? 'latest period'),
-        activationLift: formatNumber(Math.max(0.2, activationGap)),
-      }),
+      title: 'Reduce activation friction',
+      reason: `Activation is ${formatPercent(currentActivationRate)} in ${String(latestGrowthPoint.date ?? 'latest period')}, below the ${formatPercent(targetActivationRate)} target. The weakest funnel conversion is ${weakestStep.label} at ${formatPercent(weakestStep.rate)}.`,
+      action:
+        'Analyze the weakest funnel step, simplify the onboarding path, improve first value delivery, and validate the change with an A/B test.',
+      impact: `Expected activation lift of ${formatNumber(Math.max(0.2, activationGap))} percentage points and stronger downstream retention.`,
+      relatedKpi: 'Activation Rate',
       evidence: [
         {
-          labelKey: 'recommendations.evidence.currentActivationRate',
+          label: 'Current activation rate',
           value: formatPercent(currentActivationRate),
           tone: 'warning',
         },
         {
-          labelKey: 'recommendations.evidence.targetActivationRate',
+          label: 'Target activation rate',
           value: formatPercent(targetActivationRate),
         },
         {
-          labelKey: 'recommendations.evidence.weakestStep',
-          value: weakestStep.key,
+          label: 'Weakest funnel step',
+          value: weakestStep.label,
         },
         {
-          labelKey: 'recommendations.evidence.weakestStepRate',
+          label: 'Weakest step conversion',
           value: formatPercent(weakestStep.rate),
           tone: weakestStep.rate < 30 ? 'critical' : 'warning',
         },
@@ -178,35 +168,27 @@ export class RecommendationEngineService {
     return {
       id,
       type,
-      titleKey: 'recommendations.featureRetentionRisk.title',
-      reasonKey: 'recommendations.featureRetentionRisk.reason',
-      actionKey: 'recommendations.featureRetentionRisk.action',
-      impactKey: 'recommendations.featureRetentionRisk.impact',
-      relatedKpiKey: 'recommendations.kpi.churnRate',
-      variables: toVariables({
-        featureName: weakestFeature.feature,
-        featureRetention: formatPercent(weakestFeature.retention),
-        averageFeatureRetention: formatPercent(averageFeatureRetention),
-        retentionGap: formatNumber(retentionGap),
-        churnRate: formatPercent(retention.headline.churnRate),
-        churnReduction: formatNumber(churnReduction),
-      }),
+      title: `Improve ${weakestFeature.feature} retention`,
+      reason: `${weakestFeature.feature} retention is ${formatPercent(weakestFeature.retention)}, below the ${formatPercent(averageFeatureRetention)} feature average by ${formatNumber(retentionGap)} percentage points while churn is ${formatPercent(retention.headline.churnRate)}.`,
+      action: `Review ${weakestFeature.feature} defaults and usage triggers, reduce unnecessary prompts, add granular preferences, and monitor affected cohorts.`,
+      impact: `Expected churn reduction of ${formatNumber(churnReduction)} percentage points.`,
+      relatedKpi: 'Churn Rate',
       evidence: [
         {
-          labelKey: 'recommendations.evidence.feature',
+          label: 'Feature',
           value: weakestFeature.feature,
         },
         {
-          labelKey: 'recommendations.evidence.featureRetention',
+          label: 'Feature retention',
           value: formatPercent(weakestFeature.retention),
           tone: 'critical',
         },
         {
-          labelKey: 'recommendations.evidence.averageFeatureRetention',
+          label: 'Average feature retention',
           value: formatPercent(averageFeatureRetention),
         },
         {
-          labelKey: 'recommendations.evidence.churnRate',
+          label: 'Churn rate',
           value: formatPercent(retention.headline.churnRate),
           tone: 'warning',
         },
@@ -233,11 +215,11 @@ function weakestFunnelStep(
   const paid = numberValue(point.paid);
   const steps: FunnelStepRate[] = [
     {
-      key: 'recommendations.funnel.signupToActivation',
+      label: 'Signup to activation',
       rate: rate(activated, signups),
     },
     {
-      key: 'recommendations.funnel.activationToPaid',
+      label: 'Activation to paid',
       rate: rate(paid, activated),
     },
   ];
@@ -262,15 +244,6 @@ function statusFor(
   statesByType: Map<string, string>,
 ) {
   return statesById.get(id) ?? statesByType.get(type) ?? 'Open';
-}
-
-function toVariables(
-  variables: Record<string, string | number>,
-): RecommendationVariable[] {
-  return Object.entries(variables).map(([key, value]) => ({
-    key,
-    value: String(value),
-  }));
 }
 
 function numberValue(value: string | number | undefined) {

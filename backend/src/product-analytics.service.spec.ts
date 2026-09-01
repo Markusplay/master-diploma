@@ -179,15 +179,14 @@ describe('ProductAnalyticsService', () => {
       {
         id: 'rec-activation-friction',
         type: 'activation_friction',
-        titleKey: 'recommendations.activationFriction.title',
-        reasonKey: 'recommendations.activationFriction.reason',
-        actionKey: 'recommendations.activationFriction.action',
-        impactKey: 'recommendations.activationFriction.impact',
-        relatedKpiKey: 'recommendations.kpi.activationRate',
-        variables: [{ key: 'currentActivationRate', value: '58.4%' }],
+        title: 'Reduce activation friction',
+        reason: 'Activation is below target.',
+        action: 'Simplify onboarding.',
+        impact: 'Expected activation lift.',
+        relatedKpi: 'Activation Rate',
         evidence: [
           {
-            labelKey: 'recommendations.evidence.currentActivationRate',
+            label: 'Current activation rate',
             value: '58.4%',
           },
         ],
@@ -223,8 +222,8 @@ describe('ProductAnalyticsService', () => {
       service.updateRecommendationStatus('rec-activation-friction', 'Done'),
     ).resolves.toMatchObject({
       id: 'rec-activation-friction',
-      titleKey: 'recommendations.activationFriction.title',
-      variables: [{ key: 'currentActivationRate', value: '58.4%' }],
+      title: 'Reduce activation friction',
+      relatedKpi: 'Activation Rate',
       status: 'Done',
     });
     expect(prisma.recommendationState.upsert).toHaveBeenCalledWith({
@@ -243,12 +242,11 @@ describe('ProductAnalyticsService', () => {
       {
         id: 'rec-activation-friction',
         type: 'activation_friction',
-        titleKey: 'recommendations.activationFriction.title',
-        reasonKey: 'recommendations.activationFriction.reason',
-        actionKey: 'recommendations.activationFriction.action',
-        impactKey: 'recommendations.activationFriction.impact',
-        relatedKpiKey: 'recommendations.kpi.activationRate',
-        variables: [{ key: 'currentActivationRate', value: '58.4%' }],
+        title: 'Reduce activation friction',
+        reason: 'Activation is below target.',
+        action: 'Simplify onboarding.',
+        impact: 'Expected activation lift.',
+        relatedKpi: 'Activation Rate',
         evidence: [],
         category: 'Activation',
         severity: 'High',

@@ -25,7 +25,6 @@ import type {
   AppliedSeedVariant,
   SeedVariantSummary,
 } from '@/shared/types/product-analytics'
-import type { LocaleCode } from '@/shared/i18n/config'
 
 type DateRangeVariables = {
   dateRange: DateRange
@@ -208,12 +207,11 @@ export const reportsApi = {
       {},
       (data) => data.reports,
     ),
-  exportReport: async (id: string, format: ReportExportFormat, dateRange: DateRange, locale: LocaleCode) => {
+  exportReport: async (id: string, format: ReportExportFormat, dateRange: DateRange) => {
     const params = new URLSearchParams({
       format: format.toLowerCase(),
       startDate: dateRange.startDate,
       endDate: dateRange.endDate,
-      locale,
     })
     const response = await fetch(`${API_BASE_URL}/reports/${encodeURIComponent(id)}/export?${params.toString()}`, {
       headers: authHeaders(),
