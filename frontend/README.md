@@ -12,7 +12,7 @@ Master's thesis frontend for an IT company product analytics platform. The app i
 - GraphQL endpoint support through the backend workspace
 - Recharts for dashboards
 - Tailwind CSS + shadcn/ui-style primitives
-- Built-in i18n for English, Ukrainian, and French
+- Built-in i18n for English and Ukrainian
 - Biome for linting
 
 ## Run
@@ -86,7 +86,7 @@ All product routes are protected by TanStack Router `beforeLoad` guards using pe
 
 ## Internationalization
 
-The app supports `en`, `uk`, and `fr` through `i18next` and `react-i18next`. Message JSON files live in `src/shared/i18n/messages/*.json`; the selector is available on auth screens and in the main header. The active locale updates `<html lang>`, persists locally through `i18next-browser-languagedetector`, and drives translated UI text plus localized number, percent, and currency formatting.
+The app supports `en` and `uk` through `i18next` and `react-i18next`. Message JSON files live in `src/shared/i18n/messages/*.json`; the selector is available on auth screens and in the main header. The active locale updates `<html lang>`, persists locally through `i18next-browser-languagedetector`, and drives translated UI text plus localized number, percent, and currency formatting.
 
 ## API Layer
 

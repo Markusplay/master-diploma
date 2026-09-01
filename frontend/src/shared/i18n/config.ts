@@ -1,4 +1,4 @@
-export type LocaleCode = 'en' | 'uk' | 'fr'
+export type LocaleCode = 'en' | 'uk'
 
 export interface LocaleOption {
   code: LocaleCode
@@ -13,7 +13,6 @@ export const localeStorageKey = 'product-analytics-locale-code'
 export const localeOptions: LocaleOption[] = [
   { code: 'en', label: 'English', nativeLabel: 'English', intlLocale: 'en-US' },
   { code: 'uk', label: 'Ukrainian', nativeLabel: 'Українська', intlLocale: 'uk-UA' },
-  { code: 'fr', label: 'French', nativeLabel: 'Français', intlLocale: 'fr-FR' },
 ]
 
 export function isLocaleCode(value: string | undefined): value is LocaleCode {
