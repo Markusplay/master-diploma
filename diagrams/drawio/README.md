@@ -1,32 +1,21 @@
 # ProductPulse diagrams
 
-The `.drawio` files in this directory contain uncompressed draw.io XML and can be opened directly in diagrams.net or the draw.io desktop application. All diagrams use a monochrome black-and-white style suitable for a thesis. Every diagram is fitted to one ISO A3 landscape page (420 × 297 mm) and includes the actual border and title block from the supplied `Bach A3.drawio` horizontal template. Diagram content is constrained to the printable field above the title block. Orthogonal connectors use separate attachment ports and explicit obstacle-avoiding waypoints; unavoidable crossings are displayed with line jumps instead of visually merging the arrows.
+The thirteen editable sheets are included individually and together in `productpulse-all-diagrams.drawio`. Each sheet uses the landscape frame from the supplied master’s template `A3 mstr.drawio`. To print the drawings, export the whole A3 page (420 × 297 mm) at 100% with cropping disabled.
 
-For printing, export from draw.io as PDF with **Crop** disabled and choose A3 landscape in the print dialog. The combined file contains eighteen A3 pages; each individual file contains the same page separately.
+## Thesis appendices
 
-## Files and thesis placement
+| Appendix | Source |
+| --- | --- |
+| А | `08-backend-components.drawio` |
+| Б | `14-backend-class-diagram.drawio` |
+| В | `10-recommendation-activity.drawio` |
+| Г | `16-recommendation-state-machine.drawio` |
+| Д | `02-use-case.drawio` |
+| Е | `03-system-architecture.drawio` |
+| Ж | `05-postgresql-schema.drawio` |
+| И | `17-report-export-sequence.drawio` |
 
-| File | Purpose | Suggested thesis figure |
-| --- | --- | --- |
-| `01-actors.drawio` | System actors and their goals | Figure 3.1 |
-| `02-use-case.drawio` | UML use case diagram | Figure 3.2 |
-| `03-system-architecture.drawio` | Overall client-server architecture | Figure 3.3 |
-| `04-logical-er.drawio` | Logical ER model with derived Recommendation object | Figure 3.6 |
-| `05-postgresql-schema.drawio` | Physical PostgreSQL schema from Prisma | Figure 5.4 or appendix |
-| `06-dfd-level-1.drawio` | Level 1 data-flow diagram | Section 3 or appendix |
-| `07-technical-layers.drawio` | Layered implementation structure | Figure 5.1 |
-| `08-backend-components.drawio` | NestJS server components | Figure 5.2 |
-| `09-forecasting-sequence.drawio` | Forecasting sequence | Figure 5.5 |
-| `10-recommendation-activity.drawio` | Recommendation activity/algorithm | Figure 5.7 |
-| `11-frontend-components.drawio` | React client structure | Figure 5.10 |
-| `12-deployment.drawio` | Current local deployment | Appendix or implementation section |
-| `13-c4-container.drawio` | Formal C4 container view | Architecture section or appendix |
-| `14-backend-class-diagram.drawio` | UML class diagram based on actual NestJS classes | Implementation section or appendix |
-| `15-package-diagram.drawio` | UML package/dependency diagram for the monorepo | Implementation section |
-| `16-recommendation-state-machine.drawio` | Recommendation status lifecycle | Recommendation module section |
-| `17-report-export-sequence.drawio` | Sequence diagram for PDF/CSV/XLSX export | Export section |
-| `18-bpmn-analytics-decision-cycle.drawio` | BPMN-style end-to-end analytics decision process | Design section or appendix |
-| `productpulse-all-diagrams.drawio` | All eighteen pages in one draw.io file | Working master file |
+The other five pages document actors, the logical data model, technical layers, containers and the analytical decision process. They are supplementary repository diagrams.
 
 ## Accuracy notes
 

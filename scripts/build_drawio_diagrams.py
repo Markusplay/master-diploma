@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import copy
 import base64
+from html import escape
 import heapq
 import re
 import zlib
-from datetime import datetime, timezone
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -39,12 +39,42 @@ A3_CONTENT_Y = 85
 A3_CONTENT_WIDTH = 1520
 A3_CONTENT_HEIGHT = 825
 
-# Exact horizontal page from the user-provided "Bach A3.drawio" template.
-# Stored as compressed XML so regenerated diagrams remain self-contained even
-# when the original temporary attachment is no longer available.
+# Landscape page from the department's 2026 master’s drawing template, A3 mstr.drawio.
 A3_TEMPLATE_MODEL = (
-    "eNrtnetu20YWgP/vUxAONmjhNcXhnVG0gGwlvl9i2c5lsT8oaUQxpkiFoq+/cmmz+VGgKbZwgWwX2e0TpG6Lpmkur0C+wj7Jzgwli5Il1bIkm5JHCGLOcDjiDL9z5gznnNHN8v6sq1dKy04BWozhmoXUBJhgKroByQHOyZqHOMGh1I5ZgFVywnMcyzMrYSLv2DbMe+RYd11nL8wuOlajumxet+BJ6q5Z8EooJUtimDEHTaOEawCyNsGUdXwWfWO1pBecPXz41z8x5HPTdRyvnkDJ8v4MtCwG3zgqn2h/hnyrC23vVKHNKnRXcw/R3TOWnoNWagK1TTdQA6b1/LbhOjt2YYLUwU80LmvUXq8WfUPVO8At3K0W9uczKZAsmpY141iOm7IdGyYNVy+YqGwkC7WuAlNVD9p50/rMfjC9lHHSRubW+hp3KGTnDx7CPS67uW5kM5NLO9r28gPn3lJpb0VbnfR2ttOWu1JZMED2MDMn3rmbQOVW7hsPNrYfpsXN7b2FTWP2nm1Mypl74HCpWHYOyoV7DlD2S9JheX1BviPy03dninneWSgW0u7k/d3J9Jo2k1NWF4S5BL8wC+ZWZg8TqrhtbZTWtmbyqc+TVc91tmHYgGsc+dTywufJJyuOaXvV1N/+niS92ejDSKtJGhZSXLLklS3UUXsl04PZip6HqT0EY7Lo2N5tvWxaB6kNswyrzArcY9adsm4nJ5hd6HpwH3d49HGQBzILnTL03AOmdAITr7EaULWTzwSzVyNPkiQWAGmCQXUpKqsgDg9QtsbKKsrUEQBGrbomYNAXJcJHH4Eo0aCoK1rXLY80robK9Uc7TpgxVUUydoPhxcp+Msy9bnhJ/7n/kj+5Jk96MDx7rVjEnd8oCnCxBC6HU+zZLuKar+L8b/yX/iuW42TG//Y839uU6CRHc7mtnSr01udEsbIomhv2/qo7xYOzShd6/CZSJWnLNOxU2SwULJjUSSKPikI36aAiRQspDfKkkzVx5MddHkkDBiJ+BdNFzJqOnYJ6FUFgmZUtVBr/nUN/XcfTyVmgcoMTVSKNSkNQNelEVHlFYiWtIahc4wMiQhvJ5oclwJ2YLin3zdntUnbTu6/A8uL0nFSUemA6RFSKEHrtNvn8MaQPN7XcjJPey2S8lQQPlxYS0/sZda5Sct0FezGR29FurVUOMqKlrC9k52cW1zfuHk5PZ5cKgn5nh5e1tOlMb65XLbt4fzq9tZVevwsLygIobOQ9Nfdo/sCpWjvL8LZhi8bq7dniol7SV3l7b3G5OOkeLt95uDI/o8w80uaLkwldzGc3HuWc9AAGCqRo8OcCx4ouAALCniCJrCBcwCjRG2TtzRJYMGCT2XOKNj6Jy2RJXsiVp7teGltvYRrahUiKnCWWoITP1I6an2nbp44elWkbG04ldZKYdjzPKTfSS7DoNVLr5HlwybaavkbBGZnpBkdnIlxoIQW3G/Zf0yNuvoZctYY5JqWcYhENay0YkFKoG/UDUiakvl2Zek1N1ogisionhDdRdXbcPCSF/uD6CKjRCtADNKDXvgJMa739A6Y4ZDcD1ZXs1JaZS0/P2GoFVNeM/BRFd9zQ1Tg0VHMaYU/TeBbwQtT27o1jIAsCq0pit9riB7VwTqhFCvUIQA04hWNVWeyZZSADVgRim0rih7B4ToQ1ivBIICwgFLV+EY5WEj+EpXMiDDjK8CgwDADH8kKfDDdVEj+GZWoej7N5jIxbTu7TKI7WET+AFQrwOAMs8awi9TO/iyrjDrXFD2qVQj3OUCs8Kwp9ohytI34AaxTgsZ7dAcCqnNbn7C5aSfwQBhxleKwZlgALFHVApkWn6mLINaBcjzXXGsdKYn9zvuZKYsgwXdUb7zdvp13q+noH1766GHItUK7HjGsgCgrLcWJ/hnOzco654SxSiMcb4nMuTzdDHJvlaaAuKLsba7fS9/TyqqzYm8bGTgcPi47oCtSt8hLdKnkgs5LQ6ktJLAoQWcMYujNlF55E6qY76jzVbEopQtQlAiX1BpRMgYqfgqq/w48DT3JvPCmUp/gpKE7mWS0mPCm98aRSnmI44PE8y4niyWsT9QLQwuF9BXO3U/QiqOw3AgNxWbN+0C3mEfCsUtlPhmGGNxjXyH3G/YXB/z5PMiehaDcYy3OTjAU9D7pTtbnfDYbDV1qmDafC7sLVcX9OMg4u4B2gZDSc8j/+R//X4DH6/0f/rX+M7yznnopbJImTW0+gBkejGbuIlTrkEEZAQxgvPoK4FulVEz5ZZjVea53ChM6wkQhEEH8JHJa4MdHbEZrDmV/7vyDp+8U/Do7Q3yFIoDZsCeSpBMZUAvESr6xFh8PLCeFvYf5ECP3v/PdsC9itkfJdyO7g8TBAtAWK9iWjzSusJEVWwjTlNOZ4eSF2aL8Ojvyf/U/+2+BJH4QPewcIIFLCL5lwSWM5STo1IR4+1r3YTD1OVnhJGtJ05XtkKv0efOV/QKbSu26m0tkNJMAPW8hkKmSXLGTYPUiqv8XkWFFUoxF7EhWzFjF75X/0j/03WNQGJGTCsIVMoUIWVyEj8xCJzv/bGIz/++KIQXbiR/9d8Kw2GRrk5B+IwxY7jYpdnMSusUIXcwNyeMNYk7TJrZsHfgi+8D8Gj/33/pvgOZqj/YZMyTdM8ARP1IKnyLpEJxj/E569BU/JG7n3/jv/Lc7CCVQ8+BqdeBp8zQSPg6PgBbrkQ/AV4x8zaLz8Cb9Jx9UEX6Lco+Af+H//N8b/iQymz/xfgyOWOcOQOqL9+43/O9ZlU6gvv6z3JWo4aj7u87eoZ94Hz041Oh43PyBDRxr2po0c1bgXrXE1lRX5tpsvNjvZkP2YuPgteZwSsCGrgVf+a/85gzTfe5ZBOpdIP1KY/n9R1juSeILm8OgIn7oQdTjkBv8TNemZ/wmru+dn2yTWf9nU2Kle9rTt1FnnVVky3Wd27FRW/bVi3UNCk1m19pax5hwdDS9pxFBdogsOUKjT6ej44ABJYfEMv9kFpz1bZGAEl+nPDFTK1uiwVdvttQUtpMKwH1c8eNIoTyPOk4QX29S4KCieo0CN0MboLdZVTUNJMiurWov/6XBfxJ0FLbrn/uijpcisoEgxAYqnQI2Qod68XFAf/YCExkQpEtwqxecnfs71CmX0fxWom8hJ9B1NrH8LCJz+LSBuaIOCiNf5xBhGefIyHRlGZ2RoWdaorSHX98+9kNCpc/nWvgwe++/6cBznFeo4Pu5eEYKG7OVTQMfUWfxb/03w1H/TB9EqJfrqEN0h0PVCPH7O5KraifN/BUfEOeZxR9Z7XLrkNRogcZUCJC5leencuH+P1PqTftS6wFG8r1Dw5gUucfXHdPACmyv+j32QTSPbxp5ssmOefOGLbXVfsRCSkGELFr3THmLNEQF6uZK0c9VKkgknmMGz4MVgrBRhABFmuAUU9X5Rb94uc7DgN7gPV5u7uVoR0YitADSOGpIQHPnHDOgkD41Le5QMgQ4D4z4MAKAidX95q07EbPmhZwNFpG9Uxt8pNgS1m6YGAqsoitiyFTuNYmxesf2BZYg7/wccMzXwKEZBonsYXdU9jIY/Royu1P17uFInU6m7olJHfgSYp1LXVuq+I4t1x2QZ4+dh7NgnKFTwrqrg4V/+4TRtkObmzYTrOLUU+XEK1K7SslOA5Lr/A4qM0Bs="
+    "eNrtW9lu20YUfe9XDBQ0aOCa4lBczaiAlsS2vEt2nKToAyUOKdoUR6Yoy/JTljbpQ4AEaOGHoOj2BWkWZGmWXyD/qDOkZUmxs3iRJacktPDeGV7O"
+    "3Dnnzp2hdLG2Nelq9eoc1pENTNfS0wmYAHXNROEJ1ZSsbSqwRGpaOmqEBR7GtmfVI6GCHQdVvPBcc13citQGtrvmShXNRnvSqqV7VSKJAh8pppBl"
+    "VqkFKCoJUNNoKbljo6rpuEVPv/sKhMdFF2OvIxCxtpVDtg1ow0n95MEl4V1d5Hj7Kq00kLtQXiOtB7ZWRnY6QfqmmaQDWa2ybrq46eiJ0AaX6F7W"
+    "td4xS+7Q8Nq0h5sNfWs6n4aqYdl2DtvYTTvYQarparpF6vaoSO/qKN3wkFOx7G+c69nZPM6Y+UvFRXY7VZpur6EWW1opmqX82GxTWZ+7jq/OVlvz"
+    "ysKY11zP2O58vWDC0nZ+il9aTZJ689fM68vraxl+Zb1VWDEnrzrmmJi/CrdnjRpu1/SrGEpbVWG7ViyISzyXXc0ZFQ4XDD3jjl3bHMssKrmytFBI"
+    "TSW5wiScmp/cTsr8ur1cXbySq6QvqA3Pxeso6sA5Njx2ddF4cmodW47XSH//gxp6s+vDnl6HMtLTrFr1ajZxVKtqeahU1yoo3SJgVBNgE7ke2qJe"
+    "7fV56PVJhGvIc9uguocYTmEUKCt7RwK0duElCAIDoZAAxJYkMxIBW5uoFUaUiVIjo2zumutDBblRMhrfHqQku1A5En5Sh8NPqgc/5y6Hx6chtLai"
+    "lHM408rnvfkkh2YLyexWXp6qV1234Mwky03l0mK9nedtqVgoTedmisur29lsaVZPaUtNTlQyFs6uFBu2Y1zLZq5cyRRXkS4VoL5c8eTyxnQbN+zm"
+    "HLpsOry5cHnSmNGq2gLntGbmjDF3e25pbX46J+U2lGljLKnxldLyRhlnTgA254zwOHHkCBLDy120hDBRWIERYIgTReEYyKV6gXW6kOEPBxkhhsxQ"
+    "IEPmLMjwNMyMAmiEw4FGjEEznDgjcQyfUkYDM+LhMCPFmBk0Znazlf44w4oco4wIZKB8IGaQbqK+fHsfeDiV1imFuggmnuZ6GbpsiGTk6D1SWBou"
+    "QQRasnvWP0QHDiLxvOWYy7ie3hOy2PNwrSvPIsPrSsXQ86xKh8kiq5WMbZlOumbpuo06g/qZEPjIALvI1jxrM3JS35D1XxNetUixF9bChtFA3nvD"
+    "GtYivtLaYZ0IqQfV6Vj6rPymgZtuBYUXfMIWFFMpRhY+OvGR4TORd7A1CsuOYwYMV+lwEU6OI9xQIhzkOIbl+T0MySMS7JQjBjs+DnYjEuwgK7GM"
+    "LPLHinH9Rk45tJ23PVW3NncRdn6jiT3VwI433iAwmQCwvhXpzpvkbUdlH6gMOUaqb0UKQ6tZdnti2aqhBphHLVDENc1RK3S0JzoA0y2XtMTCzoTt"
+    "uaqNPA+547tQmmCJKdty0HhEbWKd/VrFtNBrT8Buo/w//bf+8+AG+fzHf+E/po0su8lOe5O0OXsC6Sk9/xAj5c+N5wfhWwuFCqmKXBWTKoZNGBhG"
+    "IrWzffel79+FHRjCdl1KYVLSXtgXRUbhlKFtvJx9Sv3hPyOEeuY/DnbI9zFJpQyaVFxMqqGRCrIpyPAKH3PpQ1z6JbgR3Pbf+Y+OwyHIDppEqZhE"
+    "QyRRbwI40iSSGX44ExLJ8fw3/qPgLpmW3vhvgvvAf0qUrwi3XlNVcOuYDIODZhgfM2x4DIOQZbgUf9pLfI494hJfiZf4I7PE781wDrHE731+129k"
+    "RHYvOXhEcEI2RueooLMvsB0VnX1G/g8bUIZxgsnJbyT/+De4R9KSF/6rY+Ug3KBzECHOQU4hB1FYRhD2P5D/ItfKJ8qkhySjf+w/omw6Fo9Sg+aR"
+    "GPNoeDyKNnLPAIsA5BlILlBBL5HA+0wCEZWAa5a/Yb8F9HVBBV1GAUop8B6nACUV6GUVCGkFOrwCUO1h1p19JDrZdnOCMKCWPxhwywfk8XH+rHoc"
+    "nk2H+6/9d2fV5dFkd7S5jh/0XCfFc90pzHVQlhlFEg9IGs/M3vAIxYJf/d/J+4H/N/l+eFajAojmvqMGBmHQgUGOA8MwA8OAt7RPMDBwAsMPYTV5"
+    "x38T/Oi/DW6Q1OBRcCfY8V/SR0gguOm/CG4Gt/xntAD470jJ0+BW+EuH1/4r/wVVUeElfc5ECm4F90FwI9gJfg6fNN0D/mNAVqlP6I+OqJngJ6Ld"
+    "Ce7ST/8l8J+ES9jb/vNg51jLWHHQDFZiBg+Ewf2/QuUpa/kh/qnnJDeGFEYSh8Dlvyg/CaVeke/bhHcRjwnxQg4fi2XSgFnGsTHLhsiyE0ygLya7"
+    "fxMPn4Ts/cmd6v4D7Ll00Q=="
 )
+
+APPENDIX_LETTERS = {
+    "Діаграма компонентів серверної частини": "А",
+    "Діаграма класів серверної частини": "Б",
+    "Схема алгоритму формування рекомендацій": "В",
+    "Діаграма станів рекомендації": "Г",
+    "Діаграма варіантів використання": "Д",
+    "Структурна схема інформаційної системи": "Е",
+    "Фізична схема бази даних PostgreSQL": "Ж",
+    "Діаграма послідовності експорту звіту": "И",
+}
 
 
 class Diagram:
@@ -343,6 +373,222 @@ class Diagram:
         )
 
 
+# Coordinates below use the master template's native A3 landscape coordinate system.
+def sheet(name: str) -> Diagram:
+    diagram = Diagram(name, A3_WIDTH, A3_HEIGHT)
+    diagram.model.set("masterLayout", "1")
+    return diagram
+
+
+def box(d, text, x, y, w, h, *, shape="rectangle", size=19, extra=""):
+    style = (f"shape={shape};whiteSpace=wrap;html=1;fontFamily=Times New Roman;"
+             f"fontSize={size};fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;"
+             f"strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;{extra}")
+    return d.vertex(text, x, y, w, h, style)
+
+
+def label(d, text, x, y, w, h, size=17):
+    return box(d, text, x, y, w, h, size=size, extra="strokeColor=none;fillColor=none;spacing=0;")
+
+
+def connection(d, source, target, start=(0.5, 1), finish=(0.5, 0), points=(),
+               *, arrow="block", dashed=False, hollow=False):
+    style = (f"edgeStyle=none;noEdgeStyle=1;exitX={start[0]};exitY={start[1]};"
+             f"entryX={finish[0]};entryY={finish[1]};endArrow={arrow};endFill={0 if hollow else 1};"
+             f"strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed={int(dashed)};")
+    edge = ET.SubElement(d.root, "mxCell", {"id": d._id("e"), "parent":"1", "edge":"1",
+                                           "style":style, "source":source, "target":target})
+    geom = ET.SubElement(edge, "mxGeometry", {"as":"geometry","relative":"1"})
+    if points:
+        path = ET.SubElement(geom, "Array", {"as":"points"})
+        for x,y in points:
+            ET.SubElement(path,"mxPoint",{"x":str(x),"y":str(y)})
+
+
+def use_case_page() -> Diagram:
+    d=sheet("Діаграма варіантів використання")
+    box(d,"ProductPulse",414,90,1185,790,extra="align=left;verticalAlign=top;fontStyle=1;spacing=14;")
+    def role(s,x,y):
+        return box(d,s,x,y,72,88,shape="umlActor",size=18,extra="verticalLabelPosition=bottom;verticalAlign=top;whiteSpace=nowrap;")
+    def case(s,x,y):
+        return box(d,s,x,y,310,87,shape="ellipse")
+    guest=role("Гість",175,165)
+    user=role("Користувач",175,395)
+    admin=role("Адміністратор",175,716)
+    login=case("Увійти до системи",500,126)
+    register=case("Зареєструватися",500,237)
+    overview=case("Переглянути показники продукту",500,382)
+    forecast=case("Переглянути прогноз KPI",500,507)
+    rec=case("Переглянути рекомендації",948,382)
+    report=case("Переглянути звіти",948,585)
+    decide=case("Прийняти або відхилити рекомендацію",1260,485)
+    export=case("Завантажити звіт",1260,695)
+    seed=case("Застосувати демонстраційний сценарій",500,738)
+    for terminal in [login,register]:
+        connection(d,guest,terminal,(1,0.5),(0,0.5),arrow="none")
+    for terminal in [overview,forecast]:
+        connection(d,user,terminal,(1,0.5),(0,0.5),arrow="none")
+    connection(d,user,rec,(1,0.2),(0.5,0),[(340,413),(340,342),(1103,342)],arrow="none")
+    connection(d,user,report,(1,0.78),(0,0.5),[(375,464),(375,628)],arrow="none")
+    connection(d,admin,seed,(1,0.5),(0,0.5),arrow="none")
+    connection(d,decide,rec,(0.5,0),(1,0.5),[(1415,425)],arrow="open",dashed=True)
+    label(d,"«extend»",1320,394,110,25)
+    connection(d,export,report,(0.5,0),(1,0.5),[(1415,628)],arrow="open",dashed=True)
+    label(d,"«extend»",1320,598,110,25)
+    return d
+
+
+def architecture_page() -> Diagram:
+    d=sheet("Структурна схема інформаційної системи")
+    client=box(d,"<b>Клієнтський застосунок</b><br>React · TanStack Router · TanStack Query<br><br>Панелі показників, прогнози, рекомендації й звіти<br>Мовні версії інтерфейсу: українська та англійська",165,200,485,240)
+    api=box(d,"<b>Сервер застосунку</b><br>NestJS · Apollo Server<br><br>Оброблення аналітичних запитів, прогнозування, формування рекомендацій та файлів",930,200,510,240)
+    web=box(d,"<b>Локальне сховище браузера</b><br>Токен, профіль та обраний період",165,628,485,150)
+    db=box(d,"<b>База даних PostgreSQL</b><br>Агреговані показники, метадані звітів, налаштування та стани рекомендацій",930,610,510,184,shape="cylinder",extra="spacingTop=38;")
+    connection(d,client,api,(1,0.35),(0,0.35));label(d,"GraphQL / HTTP",660,236,255,38)
+    connection(d,client,api,(1,0.72),(0,0.72));label(d,"REST / HTTP",660,331,255,34)
+    connection(d,client,web);connection(d,api,db)
+    label(d,"Зберігання стану",420,496,230,40);label(d,"Prisma ORM / SQL",1190,496,220,40)
+    return d
+
+
+def backend_page() -> Diagram:
+    d=sheet("Діаграма компонентів серверної частини")
+    def comp(t,x,y,w=370,h=94):
+        return box(d,t,x,y,w,h,extra="rounded=0;")
+    r=comp("«component»<br><b>ProductAnalyticsResolver</b>",142,112)
+    c=comp("«component»<br><b>ReportsController</b>",635,112)
+    a=comp("«component»<br><b>AdminSeedVariantsController</b>",1110,112,410)
+    p=comp("«component»<br><b>ProductAnalyticsService</b>",142,325)
+    e=comp("«component»<br><b>ReportExportService</b>",635,325)
+    s=comp("«component»<br><b>AdminSeedVariantsService</b>",1110,325,410)
+    f=comp("«component»<br><b>ForecastingService</b>",116,600,315)
+    re=comp("«component»<br><b>RecommendationEngineService</b>",462,600,395)
+    pr=comp("«component»<br><b>PrismaService</b>",1080,600,350)
+    eng=comp("«component»<br><b>HoltWintersForecastingEngine</b>",116,800,370)
+    db=comp("<b>PostgreSQL</b>",1080,800,350)
+    for l,rh in [(r,p),(c,e),(a,s),(f,eng),(pr,db)]:connection(d,l,rh)
+    connection(d,e,p,(0,.5),(1,.5))
+    connection(d,p,f,(.35,1),(.5,0),[(271.5,510),(273.5,510)])
+    connection(d,p,re,(.77,1),(.5,0),[(427,483),(659.5,483)])
+    connection(d,p,pr,(1,.82),(.13,0),[(553,402),(553,453),(1125.5,453)])
+    connection(d,e,pr,(.65,1),(.5,0),[(875.5,515),(1255,515)])
+    connection(d,s,pr,(.64,1),(.95,0),[(1372.4,550),(1412.5,550)])
+    return d
+
+
+def db_schema_page() -> Diagram:
+    d=sheet("Фізична схема бази даних PostgreSQL")
+    # Use the persisted field names, including the @map mappings in schema.prisma.
+    tables=[
+      ("users",["id · text · PK","name · text","email · text · UQ","role · text","created_at · timestamp(3)","avatar_initials · text"]),
+      ("analytics_documents",["key · text · PK","payload · jsonb","updated_at · timestamp(3)"]),
+      ("recommendation_states",["id · text · PK","type · text · UQ","status · text","updated_at · timestamp(3)"]),
+      ("reports",["id · text · PK","name · text","type · text","owner · text","updated_at · text","status · text","preview · text"]),
+      ("cohort_rows",["id · text · PK","cohort · text","source · text","plan · text","users · integer"]+[f"{f} · float8" for f in ["week0","week1","week2","week3","week4","month2","month3"]]),
+      ("segment_metrics",["id · text · PK","segment · text","users · integer"]+[f"{f} · float8" for f in ["retention","revenue","churn","ltv"]]),
+      ("experiment_metrics",["id · text · PK","name · text","start_date · text","end_date · text","variant_a · text","variant_b · text","conversion · float8","confidence · float8","winner · text","activation_uplift · float8","revenue_uplift · float8","retention_uplift · float8","status · text"]),
+      ("settings",["id · text · PK","general · jsonb","users · jsonb","roles · jsonb","notification_rules · jsonb","kpi_targets · jsonb"])]
+    for i,(name,fields) in enumerate(tables):
+        x=115+(i%4)*371; y=116 if i<4 else 440
+        value=f"<div style='text-align:center;border-bottom:1px solid black;padding:7px'><b>{name}</b></div><div style='padding:6px 12px'>"+"<br>".join(fields)+"</div>"
+        box(d,value,x,y,340,66+24*len(fields),size=18,extra="align=left;verticalAlign=top;spacing=0;")
+    label(d,"PK — первинний ключ. UQ — обмеження унікальності. Усі поля обов’язкові. Зовнішніх ключів у схемі немає.",115,858,1449,46)
+    return d
+
+
+def recommendation_activity_page() -> Diagram:
+    d=sheet("Схема алгоритму формування рекомендацій")
+    start=box(d,"Початок",674,90,320,50,shape="ellipse")
+    load=box(d,"Прочитати агреговані дані та збережені стани рекомендацій",570,180,530,64)
+    rule=box(d,"Обрати чергове правило",666,281,336,52)
+    cond=box(d,"Умову правила<br>виконано?",692,373,285,120,shape="rhombus")
+    add=box(d,"Сформувати рекомендацію та підставити збережений статус або Open",1100,396,430,80)
+    more=box(d,"Залишилися<br>правила?",692,553,285,110,shape="rhombus")
+    sort=box(d,"Впорядкувати рекомендації за критичністю, далі за оцінкою впевненості",560,705,550,68)
+    end=box(d,"Повернути список через GraphQL",625,819,420,62,shape="ellipse")
+    box(d,"<b>Правило активації</b><br>Активація нижча за 62 % або конверсія найслабшого кроку нижча за 35 %.",117,130,388,144)
+    box(d,"<b>Правило утримання</b><br>Для функції з найнижчим утриманням: статус відмінний від Good або відставання від середнього становить щонайменше 8 в. п.",117,315,388,186)
+    box(d,"<b>Відображення</b><br>Клієнт перекладає елементи інтерфейсу. Текст рекомендації надходить із сервера англійською.",1165,708,380,145)
+    for l,r in [(start,load),(load,rule),(rule,cond),(cond,more),(more,sort),(sort,end)]:connection(d,l,r)
+    connection(d,cond,add,(1,.5),(0,.5));label(d,"Так",998,396,72,30)
+    label(d,"Ні",848,502,60,30)
+    connection(d,add,more,(.5,1),(1,.5),[(1315,608)])
+    connection(d,more,rule,(0,.5),(0,.5),[(548,608),(548,307)])
+    label(d,"Так",596,573,65,30);label(d,"Ні",842,667,64,32)
+    return d
+
+
+def backend_class_page() -> Diagram:
+    d=sheet("Діаграма класів серверної частини")
+    def cls(name,fields,methods,x,y,w,h):
+        value=f"<div style='text-align:center;padding:6px;border-bottom:1px solid black'><b>{name}</b></div>"
+        if fields:value+="<div style='padding:6px 10px;border-bottom:1px solid black'>"+"<br>".join(fields)+"</div>"
+        value+="<div style='padding:6px 10px'>"+"<br>".join(methods)+"</div>"
+        return box(d,value,x,y,w,h,size=18,extra="align=left;verticalAlign=top;spacing=0;")
+    resolver=cls("ProductAnalyticsResolver",["− productAnalyticsService"],["+ forecasts(dateRange, horizonDays)","+ recommendations()"],122,129,373,155)
+    product=cls("ProductAnalyticsService",["− forecastingService","− recommendationEngine","− prisma"],["+ getForecasts(dateRange, horizonDays)","+ getRecommendations()","+ updateRecommendationStatus(id, status)"],605,104,478,235)
+    prisma=cls("PrismaService",[],["+ onModuleInit()"],1205,132,330,100)
+    service=cls("ForecastingService",["− engine: ForecastingEngine"],["+ generateForecasts(context)"],128,445,412,143)
+    rec=cls("RecommendationEngineService",[],["+ generateRecommendations(input)","− buildActivationFrictionRecommendation(…)","− buildFeatureRetentionRiskRecommendation(…)"],816,429,706,160)
+    eng=cls("«interface» ForecastingEngine",["+ name: string"],["+ forecast(input): EngineForecastResult"],132,725,498,145)
+    impl=cls("HoltWintersForecastingEngine",["+ name: string"],["+ forecast(input): EngineForecastResult","− smooth(…)","− confidenceScore(…)"],817,695,586,185)
+    connection(d,resolver,product,(1,.5),(0,.45))
+    connection(d,product,prisma,(1,.35),(0,.55))
+    connection(d,product,service,(.22,1),(.5,0),[(710,387),(334,387)])
+    connection(d,product,rec,(.78,1),(.5,0),[(978,387),(1169,387)])
+    connection(d,service,eng)
+    connection(d,impl,eng,(0,.55),(1,.5),dashed=True,hollow=True)
+    return d
+
+
+def recommendation_state_page() -> Diagram:
+    d=sheet("Діаграма станів рекомендації")
+    initial=box(d,"",161,359,32,32,shape="ellipse",extra="fillColor=#000000;")
+    choice=box(d,"",405,340,70,70,shape="rhombus")
+    active=box(d,"<b>Open</b><br>Активна рекомендація",657,319,300,112,extra="rounded=1;arcSize=15;")
+    accepted=box(d,"<b>Accepted</b><br>Прийнята рекомендація",1160,130,365,112,extra="rounded=1;arcSize=15;")
+    rejected=box(d,"<b>Rejected</b><br>Відхилена рекомендація",1160,535,365,112,extra="rounded=1;arcSize=15;")
+    connection(d,initial,choice,(1,.5),(0,.5))
+    label(d,"Правило спрацювало",180,321,220,33)
+    connection(d,choice,active,(1,.5),(0,.5));label(d,"[стан відсутній]",467,326,185,32)
+    connection(d,choice,accepted,(.5,0),(0,.5),[(440,186)])
+    label(d,"[збережено Accepted]",615,145,316,35)
+    connection(d,choice,rejected,(.5,1),(0,.5),[(440,591)])
+    label(d,"[збережено Rejected]",615,548,316,35)
+    connection(d,active,accepted,(1,.3),(0,.85),[(1060,353),(1060,225)])
+    connection(d,active,rejected,(1,.7),(0,.15),[(1060,397),(1060,552)])
+    label(d,"Прийняти",1060,268,135,35);label(d,"Відхилити",1060,468,135,35)
+    box(d,"<b>Архів інтерфейсу</b><br>Рекомендації зі статусом, відмінним від Open, відображаються в архіві. У цій вкладці кнопки зміни статусу відсутні.",228,720,611,137)
+    box(d,"<b>Повторна генерація</b><br>Коли умова правила не виконується, рекомендація зникає зі списку. Її статус у базі зберігається до скидання демонстраційного сценарію.",887,720,627,137)
+    return d
+
+
+def report_sequence_page() -> Diagram:
+    d=sheet("Діаграма послідовності експорту звіту")
+    xs=[217,491,781,1080,1428]
+    names=["Сторінка звітів<br>та reportsApi","ReportsController","ReportExportService","ProductAnalyticsService","Prisma / PostgreSQL"]
+    for x,name in zip(xs,names):
+        box(d,name,x-120,105,240,63,size=18)
+        d.point_edge(x,168,x,820,"",arrow="none",dashed=True)
+    def message(a,b,y,s,reply=False):
+        d.point_edge(xs[a],y,xs[b],y,"",arrow="open" if reply else "block",dashed=reply)
+        left=min(xs[a],xs[b]);w=abs(xs[a]-xs[b])
+        label(d,s,left+(w/3 if abs(a-b)>1 else 0),y-43,(w*2/3 if abs(a-b)>1 else w),39,16)
+    message(0,1,243,"GET /reports/:id/export<br>формат, дати")
+    message(1,2,316,"generateReportExport(…)")
+    message(2,4,385,"Паралельне читання: метадані звіту")
+    message(2,3,447,"Запити показників та рекомендацій")
+    message(3,4,511,"Прочитати дані та стани правил")
+    message(4,3,570,"Аналітичні дані",True)
+    message(3,2,631,"Показники та рекомендації",True)
+    message(4,2,687,"Метадані звіту",True)
+    message(2,1,749,"Буфер, тип вмісту та ім’я файлу",True)
+    message(1,0,805,"HTTP-відповідь із файлом",True)
+    label(d,"Сервіс формує PDF, CSV або XLSX. Контролер установлює заголовки відповіді, клієнт зберігає отриманий файл.",140,850,1390,46)
+    return d
+
+
+
 def actors_page() -> Diagram:
     d = Diagram("3.1 Актори системи", A3_WIDTH, A3_HEIGHT)
     d.title(
@@ -358,7 +604,7 @@ def actors_page() -> Diagram:
     admin = d.actor("Адміністратор", 45, 860)
 
     authentication = d.rect(
-        "<b>Автентифікація</b><br>вхід · реєстрація · відновлення доступу",
+        "<b>Автентифікація</b><br>вхід · реєстрація · демонстраційний запит на відновлення",
         330,
         145,
         430,
@@ -385,7 +631,7 @@ def actors_page() -> Diagram:
         stroke=BLUE,
     )
     decision = d.rect(
-        "<b>Підтримка рішень</b><br>прогнози Holt-Winters · пояснювані рекомендації",
+        "<b>Підтримка рішень</b><br>прогноз за методом Хольта-Вінтерса · пояснювані рекомендації",
         900,
         325,
         500,
@@ -425,128 +671,6 @@ def actors_page() -> Diagram:
         1000,
         1070,
         42,
-        fill=GRAY_LIGHT,
-        stroke=GRAY_BORDER,
-        font_size=11,
-    )
-    return d
-
-
-def use_case_page() -> Diagram:
-    d = Diagram("3.2 Варіанти використання", A3_WIDTH, A3_HEIGHT)
-    d.title("Діаграма варіантів використання ProductPulse")
-    d.boundary("Інформаційна система ProductPulse", 230, 90, 1380, 1025)
-
-    guest = d.actor("Гість", 35, 125)
-    user = d.actor("Авторизований<br>користувач", 35, 395)
-    admin = d.actor("Адміністратор", 35, 875)
-
-    access = d.usecase("Керувати доступом", 315, 145, 250, 76)
-    login = d.usecase("Увійти", 670, 115, 210, 66)
-    register = d.usecase("Зареєструватися", 965, 115, 210, 66)
-    forgot = d.usecase("Відновити доступ", 1260, 115, 210, 66)
-
-    workspace = d.usecase("Працювати з продуктовою<br>аналітикою", 315, 395, 250, 82)
-    overview = d.usecase("Переглянути оглядову<br>панель", 650, 275, 220, 70)
-    analytics = d.usecase("Виконати поглиблений<br>аналіз", 945, 275, 220, 70)
-    forecast = d.usecase("Прогнозувати KPI", 1240, 275, 220, 70)
-    recommendations = d.usecase("Переглянути пояснювані<br>рекомендації", 650, 430, 220, 70)
-    reports = d.usecase("Переглянути звіти", 945, 430, 220, 70)
-    account = d.usecase("Налаштування та вихід", 1240, 430, 220, 70)
-
-    events = d.usecase("Події та воронки", 620, 610, 220, 66)
-    retention = d.usecase("Retention та когорти", 875, 610, 220, 66)
-    segments = d.usecase("Сегменти та функції", 1130, 610, 220, 66)
-    business = d.usecase("Експерименти та дохід", 1365, 610, 210, 66)
-    date_range = d.usecase("Обрати період аналізу", 315, 590, 250, 66)
-    status = d.usecase("Змінити статус<br>рекомендації", 620, 745, 220, 66)
-    export = d.usecase("Експортувати<br>PDF / CSV / XLSX", 875, 745, 220, 66)
-    seed = d.usecase("Застосувати демонстраційний<br>сценарій даних", 315, 900, 280, 76)
-
-    d.edge(guest, access, arrow="none")
-    d.edge(access, login, "«include»", dashed=True, arrow="open")
-    d.edge(access, register, "«include»", dashed=True, arrow="open")
-    d.edge(access, forgot, "«include»", dashed=True, arrow="open")
-    d.edge(user, workspace, arrow="none")
-    for case in [overview, analytics, forecast, recommendations, reports, account]:
-        d.edge(workspace, case, "«include»", dashed=True, arrow="open")
-    for case in [events, retention, segments, business]:
-        d.edge(analytics, case, "«include»", dashed=True, arrow="open")
-    d.edge(workspace, date_range, "«include»", dashed=True, arrow="open")
-    d.edge(recommendations, status, "«include»", dashed=True, arrow="open")
-    d.edge(reports, export, "«include»", dashed=True, arrow="open")
-    d.edge(admin, seed, arrow="none")
-
-    d.rect(
-        "Продуктовий менеджер, аналітик і керівник успадковують сценарії авторизованого "
-        "користувача. Демонстраційний сценарій оновлює аналітичний контекст.",
-        665,
-        945,
-        800,
-        48,
-        fill=GRAY_LIGHT,
-        stroke=GRAY_BORDER,
-        font_size=11,
-    )
-    return d
-
-
-def architecture_page() -> Diagram:
-    d = Diagram("3.3 Загальна архітектура", 1900, 1160)
-    d.title(
-        "Загальна архітектура інформаційної системи",
-        "Клієнт-серверна модель з окремими аналітичними модулями",
-    )
-
-    d.boundary("Клієнтський застосунок · React + Vite", 175, 115, 1540, 235, stroke=BLUE)
-    d.boundary("Серверний застосунок · NestJS", 175, 410, 1540, 455, stroke=TEAL)
-    d.boundary("Сховище даних", 175, 930, 1540, 150, stroke=GREEN)
-
-    user = d.actor("Користувач", 25, 165, 105, 105)
-    ui = d.rect("<b>Сторінки та віджети</b><br>графіки · таблиці · картки KPI", 240, 175, 300, 100, fill=BLUE_LIGHT)
-    router = d.rect("<b>Router + Auth Guard</b><br>локаль /uk або /en", 600, 175, 260, 100, fill=BLUE_PALE)
-    cache = d.rect("<b>TanStack Query</b><br>хуки · кеш · refetch", 920, 175, 260, 100, fill=BLUE_PALE)
-    api_client = d.rect("<b>API layer</b><br>Apollo Client + fetch", 1240, 175, 280, 100, fill=BLUE_LIGHT)
-    local = d.datastore("localStorage<br>token · user · date range", 1560, 170, 130, 110)
-
-    graphql = d.rect("<b>GraphQL /graphql</b><br>queries + mutations", 230, 470, 280, 90, fill=TEAL_LIGHT, stroke=TEAL)
-    rest = d.rect("<b>REST controllers</b><br>reports · seed variants", 230, 660, 280, 90, fill=ORANGE_LIGHT, stroke=ORANGE)
-    resolver = d.rect("ProductAnalyticsResolver", 590, 470, 290, 90, fill=TEAL_LIGHT, stroke=TEAL)
-    product = d.rect("<b>ProductAnalyticsService</b><br>date range · aggregation · orchestration", 960, 455, 390, 115, fill="#FFFFFF", stroke=TEAL)
-    forecast = d.rect("ForecastingService<br>+ ForecastingEngine", 590, 600, 290, 95, fill=PURPLE_LIGHT, stroke=PURPLE)
-    recommend = d.rect("RecommendationEngineService<br>rules · evidence · ranking", 960, 610, 390, 95, fill=PURPLE_LIGHT, stroke=PURPLE)
-    report = d.rect("ReportExportService<br>PDFKit · ExcelJS · CSV", 590, 745, 290, 90, fill=GREEN_LIGHT, stroke=GREEN)
-    seed = d.rect("AdminSeedVariantsService<br>керовані сценарії даних", 960, 745, 390, 90, fill=ORANGE_LIGHT, stroke=ORANGE)
-    prisma = d.rect("<b>PrismaService</b><br>ORM та транзакції", 1420, 570, 240, 110, fill=GREEN_LIGHT, stroke=GREEN)
-    database = d.datastore("PostgreSQL 16<br>8 таблиць · JSONB + реляційні дані", 690, 955, 500, 100)
-
-    d.edge(user, ui, arrow="none")
-    d.edge(ui, router)
-    d.edge(router, cache)
-    d.edge(cache, api_client)
-    d.edge(router, local, "читання токена / стану", dashed=True, arrow="open")
-    d.edge(api_client, graphql, "HTTP · GraphQL · JSON")
-    d.edge(api_client, rest, "HTTP · REST")
-    d.edge(graphql, resolver)
-    d.edge(resolver, product)
-    d.edge(rest, report)
-    d.edge(rest, seed)
-    d.edge(product, forecast, "делегує прогнозування")
-    d.edge(product, recommend, "формує контекст")
-    d.edge(report, product, "отримує набір звіту", dashed=True, arrow="open")
-    d.edge(product, prisma)
-    d.edge(recommend, prisma, "стани рекомендацій")
-    d.edge(report, prisma, "метадані звітів")
-    d.edge(seed, prisma, "transaction")
-    d.edge(prisma, database, "SQL")
-    d.edge(report, user, "файл PDF / CSV / XLSX", dashed=True, arrow="open")
-    d.rect(
-        "Прогнози обчислюються на вимогу й не зберігаються. Рекомендаційний текст формується з KPI;"
-        " у БД зберігається лише стан рекомендації.",
-        1270,
-        970,
-        390,
-        75,
         fill=GRAY_LIGHT,
         stroke=GRAY_BORDER,
         font_size=11,
@@ -642,9 +766,9 @@ def er_page() -> Diagram:
     d.edge(analytics, recommendation, "KPI та тренди", dashed=True, arrow="open", color=PURPLE)
     d.edge(state, recommendation, "статус за type", dashed=True, arrow="open", color=PURPLE)
     d.edge(recommendation, report, "включається до експорту", dashed=True, arrow="open", color=GREEN)
-    d.edge(cohort, analytics, "аналітичний контекст", dashed=True, arrow="open", color=TEAL)
-    d.edge(segment, analytics, "аналітичний контекст", dashed=True, arrow="open", color=TEAL)
-    d.edge(experiment, analytics, "аналітичний контекст", dashed=True, arrow="open", color=TEAL)
+
+
+
     d.rect(
         "У поточній Prisma-схемі всі 8 таблиць фізично незалежні: зовнішні ключі відсутні."
         " Recommendation є обчислюваним доменним об’єктом, а не таблицею.",
@@ -659,533 +783,6 @@ def er_page() -> Diagram:
     return d
 
 
-def db_schema_page() -> Diagram:
-    d = Diagram("Фізична схема PostgreSQL", 2200, 1370)
-    d.title(
-        "Фізична схема бази даних PostgreSQL",
-        "Схема public, сформована з backend/prisma/schema.prisma",
-    )
-    d.boundary("PostgreSQL · schema public", 45, 95, 2110, 1190, stroke=GREEN)
-
-    d.table(
-        "users",
-        [
-            "PK id text NOT NULL",
-            "name text NOT NULL",
-            "UK email text NOT NULL",
-            "role text NOT NULL",
-            "created_at timestamp(3) NOT NULL",
-            "avatar_initials text NOT NULL",
-        ],
-        90,
-        160,
-        390,
-    )
-    d.table(
-        "analytics_documents",
-        [
-            "PK key text NOT NULL",
-            "payload jsonb NOT NULL",
-            "updated_at timestamp(3) NOT NULL",
-        ],
-        585,
-        160,
-        420,
-        header_fill=TEAL,
-    )
-    d.table(
-        "recommendation_states",
-        [
-            "PK id text NOT NULL",
-            "UK type text NOT NULL",
-            "status text NOT NULL",
-            "updated_at timestamp(3) NOT NULL",
-        ],
-        1110,
-        160,
-        420,
-        header_fill=PURPLE,
-    )
-    d.table(
-        "reports",
-        [
-            "PK id text NOT NULL",
-            "name text NOT NULL",
-            "type text NOT NULL",
-            "owner text NOT NULL",
-            "updated_at text NOT NULL",
-            "status text NOT NULL",
-            "preview text NOT NULL",
-        ],
-        1635,
-        160,
-        420,
-        header_fill=GREEN,
-    )
-
-    d.table(
-        "cohort_rows",
-        [
-            "PK id text NOT NULL",
-            "cohort text NOT NULL",
-            "source text NOT NULL",
-            "plan text NOT NULL",
-            "users integer NOT NULL",
-            "week0 double precision NOT NULL",
-            "week1 double precision NOT NULL",
-            "week2 double precision NOT NULL",
-            "week3 double precision NOT NULL",
-            "week4 double precision NOT NULL",
-            "month2 double precision NOT NULL",
-            "month3 double precision NOT NULL",
-        ],
-        90,
-        565,
-        390,
-        header_fill=TEAL,
-    )
-    d.table(
-        "segment_metrics",
-        [
-            "PK id text NOT NULL",
-            "segment text NOT NULL",
-            "users integer NOT NULL",
-            "retention double precision NOT NULL",
-            "revenue double precision NOT NULL",
-            "churn double precision NOT NULL",
-            "ltv double precision NOT NULL",
-        ],
-        585,
-        565,
-        420,
-        header_fill=TEAL,
-    )
-    d.table(
-        "experiment_metrics",
-        [
-            "PK id text NOT NULL",
-            "name text NOT NULL",
-            "start_date text NOT NULL",
-            "end_date text NOT NULL",
-            "variant_a text NOT NULL",
-            "variant_b text NOT NULL",
-            "conversion double precision NOT NULL",
-            "confidence double precision NOT NULL",
-            "winner text NOT NULL",
-            "activation_uplift double precision NOT NULL",
-            "revenue_uplift double precision NOT NULL",
-            "retention_uplift double precision NOT NULL",
-            "status text NOT NULL",
-        ],
-        1110,
-        565,
-        420,
-        header_fill=TEAL,
-    )
-    d.table(
-        "settings",
-        [
-            "PK id text NOT NULL",
-            "general jsonb NOT NULL",
-            "users jsonb NOT NULL",
-            "roles jsonb NOT NULL",
-            "notification_rules jsonb NOT NULL",
-            "kpi_targets jsonb NOT NULL",
-        ],
-        1635,
-        565,
-        420,
-        header_fill=ORANGE,
-    )
-    d.rect(
-        "<b>Фізичні обмеження</b><br>• PRIMARY KEY у кожній таблиці<br>• UNIQUE: users.email, recommendation_states.type"
-        "<br>• зовнішні ключі та реляційні зв’язки відсутні<br>• @updatedAt оновлюється Prisma на прикладному рівні",
-        585,
-        1080,
-        945,
-        135,
-        fill=GRAY_LIGHT,
-        stroke=GRAY_BORDER,
-        align="left",
-        valign="top",
-        font_size=12,
-    )
-    return d
-
-
-def dfd_page() -> Diagram:
-    d = Diagram("DFD рівня 1", 2050, 1270)
-    d.title(
-        "Діаграма потоків даних DFD рівня 1",
-        "Основні процеси, зовнішні сутності та сховища ProductPulse",
-    )
-
-    guest = d.rect("<b>Гість</b>", 45, 170, 190, 75, fill="#FFFFFF", stroke=BLUE, rounded=False)
-    user = d.rect("<b>Авторизований<br>користувач</b>", 45, 500, 190, 85, fill="#FFFFFF", stroke=BLUE, rounded=False)
-    admin = d.rect("<b>Адміністратор</b>", 45, 880, 190, 75, fill="#FFFFFF", stroke=ORANGE, rounded=False)
-    download = d.rect("<b>Файлова система<br>користувача</b>", 1810, 935, 190, 85, fill="#FFFFFF", stroke=GREEN, rounded=False)
-
-    p1 = d.rect("<b>1.0 Автентифікація</b><br>login · register · currentUser", 340, 150, 340, 105, fill=BLUE_LIGHT)
-    p2 = d.rect("<b>2.0 Аналітичні запити</b><br>фільтрація періоду · KPI · таблиці", 340, 405, 340, 115, fill=TEAL_LIGHT, stroke=TEAL)
-    p3 = d.rect("<b>3.0 Прогнозування</b><br>ряди KPI · Holt-Winters", 825, 250, 340, 105, fill=PURPLE_LIGHT, stroke=PURPLE)
-    p4 = d.rect("<b>4.0 Рекомендації</b><br>правила · evidence · ranking · status", 825, 540, 340, 115, fill=PURPLE_LIGHT, stroke=PURPLE)
-    p5 = d.rect("<b>5.0 Звітування</b><br>підготовка dataset · PDF / CSV / XLSX", 1310, 785, 355, 115, fill=GREEN_LIGHT, stroke=GREEN)
-    p6 = d.rect("<b>6.0 Демонстраційні сценарії</b><br>валідація JSON · transaction · reset states", 340, 875, 380, 115, fill=ORANGE_LIGHT, stroke=ORANGE)
-
-    d1 = d.datastore("D1 users", 1425, 125, 265, 95)
-    d2 = d.datastore("D2 analytics_documents<br>агреговані JSONB", 1425, 280, 265, 105)
-    d3 = d.datastore("D3 cohorts · segments<br>experiments", 1425, 445, 265, 105)
-    d4 = d.datastore("D4 recommendation_states<br>reports · settings", 1425, 610, 265, 110)
-
-    d.edge(guest, p1, "облікові дані / реєстраційні дані")
-    d.edge(p1, guest, "токен + профіль / повідомлення", dashed=True, arrow="open")
-    d.edge(p1, d1, "читання / створення користувача")
-    d.edge(user, p2, "GraphQL query + dateRange")
-    d.edge(p2, user, "KPI · графіки · таблиці", dashed=True, arrow="open")
-    d.edge(p2, d2, "читання агрегатів")
-    d.edge(p2, d3, "читання табличної аналітики")
-    d.edge(p2, d4, "налаштування / звіти")
-    d.edge(user, p3, "горизонт 7/14/30/90 днів")
-    d.edge(p2, p3, "відфільтровані часові ряди")
-    d.edge(p3, user, "ForecastMetric + межі + MAE/MAPE", dashed=True, arrow="open")
-    d.edge(user, p4, "запит / новий status")
-    d.edge(p2, p4, "overview + retention + feature usage")
-    d.edge(p4, d4, "читання / upsert status")
-    d.edge(p4, user, "семантичні рекомендації", dashed=True, arrow="open")
-    d.edge(user, p5, "reportId + format + dateRange")
-    d.edge(p2, p5, "набір аналітичних даних")
-    d.edge(p4, p5, "рекомендації")
-    d.edge(p5, d4, "метадані звіту")
-    d.edge(p5, download, "бінарний файл")
-    d.edge(admin, p6, "variantId")
-    d.edge(p6, d2, "upsert документів")
-    d.edge(p6, d3, "replace rows")
-    d.edge(p6, d4, "replace reports / delete states")
-    d.edge(p6, admin, "підтвердження + опис сценарію", dashed=True, arrow="open")
-    return d
-
-
-def backend_page() -> Diagram:
-    d = Diagram("5.2 Серверні компоненти", 1900, 1150)
-    d.title("Структура серверної частини NestJS")
-
-    d.boundary("Транспортний рівень", 70, 115, 1760, 175, stroke=BLUE)
-    d.boundary("Прикладні та доменні сервіси", 70, 350, 1760, 430, stroke=TEAL)
-    d.boundary("Доступ до даних та інфраструктура", 70, 845, 1760, 210, stroke=GREEN)
-
-    resolver = d.rect("ProductAnalyticsResolver<br><small>GraphQL queries / mutations</small>", 160, 170, 390, 75, fill=BLUE_LIGHT)
-    reports = d.rect("ReportsController<br><small>GET /reports/:id/export</small>", 755, 170, 390, 75, fill=GREEN_LIGHT, stroke=GREEN)
-    seed_controller = d.rect("AdminSeedVariantsController<br><small>GET / POST /admin/seed-variants</small>", 1350, 170, 390, 75, fill=ORANGE_LIGHT, stroke=ORANGE)
-
-    product = d.rect("<b>ProductAnalyticsService</b><br>агрегація · dateRange · auth · orchestration", 160, 425, 430, 110, fill=TEAL_LIGHT, stroke=TEAL)
-    forecasting = d.rect("<b>ForecastingService</b><br>підготовка 8 часових рядів", 730, 400, 400, 95, fill=PURPLE_LIGHT, stroke=PURPLE)
-    engine = d.rect("ForecastingEngine «interface»<br>HoltWintersForecastingEngine", 730, 595, 400, 100, fill="#FFFFFF", stroke=PURPLE)
-    recommendation = d.rect("<b>RecommendationEngineService</b><br>правила · severity · confidence · evidence", 1290, 400, 450, 105, fill=PURPLE_LIGHT, stroke=PURPLE)
-    export = d.rect("<b>ReportExportService</b><br>dataset · PDFKit · ExcelJS · CSV", 160, 620, 430, 100, fill=GREEN_LIGHT, stroke=GREEN)
-    seed_service = d.rect("<b>AdminSeedVariantsService</b><br>валідація та транзакційне застосування JSON", 1290, 610, 450, 105, fill=ORANGE_LIGHT, stroke=ORANGE)
-
-    prisma = d.rect("<b>PrismaService</b><br>PrismaClient · CRUD · transactions", 380, 900, 420, 105, fill=GREEN_LIGHT, stroke=GREEN)
-    database = d.datastore("PostgreSQL 16<br>master_diploma", 1000, 900, 360, 105)
-    files = d.rect("Seed variants JSON<br>backend/prisma/seed-variants", 1500, 900, 260, 105, fill=GRAY_LIGHT, stroke=GRAY_BORDER, dashed=True)
-
-    d.edge(resolver, product)
-    d.edge(reports, export)
-    d.edge(seed_controller, seed_service)
-    d.edge(product, forecasting)
-    d.edge(forecasting, engine)
-    d.edge(product, recommendation)
-    d.edge(export, product, "повторне використання аналітики")
-    for service in [product, recommendation, export, seed_service]:
-        d.edge(service, prisma)
-    d.edge(prisma, database, "SQL")
-    d.edge(files, seed_service, "read + validate", dashed=True, arrow="open")
-    d.rect(
-        "AppModule зв’язує всі компоненти через dependency injection; GraphQL resolver і REST controllers"
-        " не містять основної бізнес-логіки.",
-        520,
-        1065,
-        900,
-        45,
-        fill=GRAY_LIGHT,
-        stroke=GRAY_BORDER,
-        font_size=11,
-    )
-    return d
-
-
-def forecasting_sequence_page() -> Diagram:
-    d = Diagram("5.5 Послідовність прогнозування", 2100, 1300)
-    d.title(
-        "Діаграма послідовності формування прогнозу KPI",
-        "ForecastingService + Holt-Winters Triple Exponential Smoothing",
-    )
-
-    headers = [
-        ("Користувач", 80, BLUE),
-        ("ForecastsPage", 330, BLUE),
-        ("Query hook<br>+ cache", 580, BLUE),
-        ("GraphQL<br>Resolver", 830, TEAL),
-        ("ProductAnalytics<br>Service", 1080, TEAL),
-        ("Forecasting<br>Service", 1330, PURPLE),
-        ("Holt-Winters<br>Engine", 1580, PURPLE),
-        ("Prisma +<br>PostgreSQL", 1830, GREEN),
-    ]
-    centers: list[float] = []
-    for label, x, color in headers:
-        d.rect(label, x, 120, 190, 70, fill="#FFFFFF", stroke=color, rounded=False, bold=True)
-        center = x + 95
-        centers.append(center)
-        d.vertex(
-            "",
-            center - 1,
-            190,
-            2,
-            990,
-            f"shape=line;direction=south;strokeColor={GRAY_BORDER};strokeWidth=1;dashed=1;dashPattern=4 4;",
-        )
-
-    y = 245
-    step = 74
-
-    def msg(a: int, b: int, text: str, *, dashed: bool = False, color: str = GRAY) -> None:
-        nonlocal y
-        if a == b:
-            d.rect(
-                text,
-                centers[a] + 12,
-                y - 22,
-                215,
-                44,
-                fill=GRAY_LIGHT,
-                stroke=color,
-                font_size=10,
-                align="left",
-            )
-        else:
-            d.point_edge(
-                centers[a],
-                y,
-                centers[b],
-                y,
-                text,
-                dashed=dashed,
-                arrow="open" if dashed else "block",
-                color=color,
-            )
-        y += step
-
-    msg(0, 1, "1. Обрати dateRange та горизонт 7 / 14 / 30 / 90")
-    msg(1, 2, "2. useForecastsQuery(horizonDays)")
-    msg(2, 3, "3. forecasts(dateRange, horizonDays)")
-    msg(3, 4, "4. getForecasts(dateRange, horizonDays)")
-    msg(4, 7, "5. Прочитати overview та revenue документи")
-    msg(7, 4, "6. Агреговані KPI та часові точки", dashed=True, color=GREEN)
-    msg(4, 5, "7. generateForecasts(context)")
-    msg(5, 5, "8. Нормалізувати горизонт; сформувати 8 рядів")
-    msg(5, 6, "9. forecast(metric, series, seasonLength=3)", color=PURPLE)
-    msg(6, 6, "10. level + trend + seasonality; residuals; CI; MAE/MAPE")
-    msg(6, 5, "11. EngineForecastResult", dashed=True, color=PURPLE)
-    msg(5, 4, "12. ForecastMetric[]", dashed=True, color=PURPLE)
-    msg(4, 3, "13. GraphQL response", dashed=True, color=TEAL)
-    msg(3, 2, "14. JSON data", dashed=True, color=TEAL)
-    msg(2, 1, "15. Cache by dateRange + horizon", dashed=True, color=BLUE)
-    msg(1, 0, "16. Графік actual / forecast / lower / upper", dashed=True, color=BLUE)
-
-    d.rect(
-        "Прогноз не записується до PostgreSQL: кожен запит обчислює результат із поточного аналітичного контексту.",
-        650,
-        1200,
-        800,
-        48,
-        fill=GRAY_LIGHT,
-        stroke=GRAY_BORDER,
-        font_size=11,
-    )
-    return d
-
-
-def recommendation_activity_page() -> Diagram:
-    d = Diagram("5.7 Алгоритм рекомендацій", 1900, 1430)
-    d.title("Алгоритм формування та опрацювання рекомендацій")
-
-    start = d.vertex(
-        "Початок",
-        805,
-        90,
-        210,
-        55,
-        f"ellipse;whiteSpace=wrap;html=1;fillColor={BLUE};strokeColor={BLUE};fontColor=#FFFFFF;fontStyle=1;fontSize=13;",
-    )
-    load = d.rect("Отримати overview, retention та featureUsage", 655, 195, 510, 75, fill=TEAL_LIGHT, stroke=TEAL)
-    states = d.rect("Прочитати RecommendationState та побудувати maps за id / type", 655, 320, 510, 75, fill=GREEN_LIGHT, stroke=GREEN)
-    context = d.rect("Сформувати аналітичний контекст правил", 695, 445, 430, 70, fill=BLUE_LIGHT)
-    rule = d.rect("Взяти наступне детерміноване правило", 690, 565, 440, 70, fill=PURPLE_LIGHT, stroke=PURPLE)
-    fired = d.diamond("Умова правила<br>виконана?", 805, 690, 210, 120)
-    build = d.rect(
-        "Створити Recommendation:<br>type · evidence · severity · confidence · relatedKpi · status",
-        1185,
-        700,
-        500,
-        105,
-        fill=PURPLE_LIGHT,
-        stroke=PURPLE,
-    )
-    more = d.diamond("Є наступне<br>правило?", 805, 875, 210, 120)
-    sort = d.rect("Відсортувати: severity rank ↓, confidence ↓", 650, 1050, 520, 75, fill=PURPLE_LIGHT, stroke=PURPLE)
-    response = d.rect("Повернути семантичний список через GraphQL", 650, 1175, 520, 70, fill=TEAL_LIGHT, stroke=TEAL)
-    localize = d.rect("Клієнт відображає локалізований текст українською або англійською", 95, 1175, 440, 80, fill=BLUE_LIGHT)
-    action = d.diamond("Користувач змінює<br>статус?", 1280, 1148, 240, 125)
-    upsert = d.rect("updateRecommendationStatus → upsert RecommendationState", 1235, 1320, 430, 65, fill=GREEN_LIGHT, stroke=GREEN)
-    end = d.vertex(
-        "Завершення",
-        705,
-        1330,
-        250,
-        55,
-        f"ellipse;whiteSpace=wrap;html=1;fillColor={BLUE};strokeColor={BLUE};fontColor=#FFFFFF;fontStyle=1;fontSize=13;",
-    )
-
-    examples = d.rect(
-        "<b>Умови двох поточних правил</b><br>• активація нижча за 62% або слабкий етап воронки<br>• низьке retention функції відносно середнього та високий churn",
-        95,
-        660,
-        430,
-        165,
-        fill=GRAY_LIGHT,
-        stroke=GRAY_BORDER,
-        align="left",
-        valign="top",
-        font_size=11,
-    )
-    note = d.rect(
-        "Локалізований title / reason / action / impact не зберігається у БД.",
-        1240,
-        900,
-        430,
-        60,
-        fill=GRAY_LIGHT,
-        stroke=GRAY_BORDER,
-        font_size=11,
-    )
-
-    d.edge(start, load)
-    d.edge(load, states)
-    d.edge(states, context)
-    d.edge(context, rule)
-    d.edge(rule, fired)
-    d.edge(fired, build, "так", color=PURPLE)
-    d.edge(fired, more, "ні")
-    d.edge(build, more)
-    d.edge(more, rule, "так", style_extra="exitX=0;exitY=0.5;entryX=0;entryY=0.5;")
-    d.edge(more, sort, "ні")
-    d.edge(sort, response)
-    d.edge(response, localize, "Recommendation[]", color=BLUE)
-    d.edge(response, action)
-    d.edge(action, upsert, "так", color=GREEN)
-    d.edge(action, end, "ні")
-    d.edge(upsert, end, "оновити кеш", dashed=True, arrow="open", color=GREEN)
-    d.edge(examples, rule, "конфігурація правил", dashed=True, arrow="open")
-    return d
-
-
-def frontend_page() -> Diagram:
-    d = Diagram("5.10 Клієнтські компоненти", 1950, 1180)
-    d.title("Структура клієнтської частини React")
-    d.boundary("frontend/src", 55, 105, 1840, 965, stroke=BLUE)
-
-    router = d.rect("<b>app/router.tsx</b><br>locale route · auth route · protected route", 110, 165, 390, 100, fill=BLUE_LIGHT)
-    shell = d.rect("<b>AppShell</b><br>навігація · header · DateRangePicker", 595, 165, 360, 100, fill=BLUE_LIGHT)
-    pages = d.rect(
-        "<b>pages</b><br>Overview · Events · Funnels · Retention · Cohorts · Segments<br>Feature Usage · Experiments · Revenue · Forecasts · Recommendations<br>Reports · Settings · Seed Variants",
-        1050,
-        145,
-        730,
-        145,
-        fill=BLUE_PALE,
-    )
-
-    widgets = d.rect("<b>widgets / shared/ui</b><br>ChartPanel · MetricCard · DataTable · states", 110, 385, 390, 105, fill="#FFFFFF", stroke=BLUE)
-    query_hooks = d.rect("<b>shared/api/queries.ts</b><br>TanStack Query hooks · keys · optimistic status update", 595, 375, 460, 125, fill=TEAL_LIGHT, stroke=TEAL)
-    api = d.rect("<b>product-analytics-api.ts</b><br>typed domain API functions", 1150, 390, 390, 95, fill=TEAL_LIGHT, stroke=TEAL)
-
-    apollo = d.rect("<b>Apollo Client</b><br>GraphQL queries / mutations", 945, 610, 350, 95, fill=PURPLE_LIGHT, stroke=PURPLE)
-    fetch = d.rect("<b>fetch</b><br>REST export / seed variants", 1390, 610, 350, 95, fill=ORANGE_LIGHT, stroke=ORANGE)
-    stores = d.rect("<b>Zustand stores</b><br>auth token + user · dateRange", 110, 625, 390, 95, fill=GREEN_LIGHT, stroke=GREEN)
-    i18n = d.rect("<b>i18next</b><br>uk / en · locale in route", 595, 625, 255, 95, fill=GREEN_LIGHT, stroke=GREEN)
-
-    local = d.datastore("Browser localStorage<br>auth_token · user_data · persisted stores", 250, 850, 410, 105)
-    graphql = d.rect("NestJS /graphql", 990, 850, 330, 85, fill=TEAL_LIGHT, stroke=TEAL)
-    rest = d.rect("NestJS REST endpoints", 1430, 850, 330, 85, fill=ORANGE_LIGHT, stroke=ORANGE)
-
-    d.edge(router, shell)
-    d.edge(shell, pages)
-    d.edge(pages, widgets)
-    d.edge(pages, query_hooks)
-    d.edge(query_hooks, api)
-    d.edge(api, apollo)
-    d.edge(api, fetch)
-    d.edge(apollo, graphql, "HTTP JSON")
-    d.edge(fetch, rest, "HTTP + Blob / JSON")
-    d.edge(router, stores, "auth guard + locale")
-    d.edge(shell, stores, "date range")
-    d.edge(pages, i18n, "t(key)", dashed=True, arrow="open")
-    d.edge(stores, local, "persist")
-    d.edge(apollo, local, "Authorization: Bearer", dashed=True, arrow="open")
-    d.rect(
-        "Ключі кешу містять dateRange; зміна періоду ініціює повторний запит активної сторінки без повного перезавантаження SPA.",
-        555,
-        990,
-        850,
-        50,
-        fill=GRAY_LIGHT,
-        stroke=GRAY_BORDER,
-        font_size=11,
-    )
-    return d
-
-
-def deployment_page() -> Diagram:
-    d = Diagram("Діаграма розгортання", 1900, 1120)
-    d.title(
-        "Діаграма розгортання поточного локального середовища",
-        "Фактична конфігурація репозиторію без вигаданого production-кластера",
-    )
-
-    user_device = d.boundary("Вузол: робоча станція користувача", 80, 130, 500, 660, stroke=BLUE)
-    browser = d.rect("<b>Web browser</b><br>React SPA", 145, 210, 370, 105, fill=BLUE_LIGHT)
-    storage = d.datastore("Browser storage<br>token · user · dateRange", 200, 395, 260, 105)
-    download = d.rect("Завантажені звіти<br>PDF · CSV · XLSX", 175, 590, 310, 95, fill=GREEN_LIGHT, stroke=GREEN)
-
-    app_node = d.boundary("Вузол: application host", 690, 130, 500, 660, stroke=TEAL)
-    vite = d.rect("<b>Vite dev server</b><br>frontend · :5173", 755, 210, 370, 105, fill=BLUE_LIGHT)
-    nest = d.rect("<b>Node.js + NestJS</b><br>backend · :4000", 755, 420, 370, 110, fill=TEAL_LIGHT, stroke=TEAL)
-    env = d.rect("Environment<br>VITE_GRAPHQL_URL · DATABASE_URL · PORT", 755, 620, 370, 95, fill=GRAY_LIGHT, stroke=GRAY_BORDER, dashed=True)
-
-    docker_node = d.boundary("Вузол: Docker Engine", 1300, 130, 500, 660, stroke=GREEN)
-    postgres = d.rect("<b>postgres:16-alpine</b><br>container master-diploma-postgres<br>:5432", 1365, 250, 370, 130, fill=GREEN_LIGHT, stroke=GREEN)
-    volume = d.datastore("Docker volume<br>postgres-data", 1420, 515, 260, 105)
-
-    d.edge(browser, vite, "HTTP :5173")
-    d.edge(browser, nest, "GraphQL + REST · HTTP :4000")
-    d.edge(browser, storage, "localStorage", arrow="open")
-    d.edge(nest, postgres, "Prisma · PostgreSQL protocol :5432")
-    d.edge(postgres, volume, "persistent data")
-    d.edge(nest, download, "Content-Disposition + binary stream", dashed=True, arrow="open")
-    d.edge(env, vite, "configuration", dashed=True, arrow="open")
-    d.edge(env, nest, "configuration", dashed=True, arrow="open")
-    d.rect(
-        "docker-compose.yml контейнеризує лише PostgreSQL. Frontend і backend у поточному репозиторії запускаються як локальні процеси pnpm.",
-        420,
-        875,
-        1060,
-        65,
-        fill=GRAY_LIGHT,
-        stroke=GRAY_BORDER,
-        font_size=12,
-    )
-    return d
-
-
 def technical_layers_page() -> Diagram:
     d = Diagram("5.1 Технологічні рівні", 1850, 1080)
     d.title("Загальна структура технологічної реалізації")
@@ -1195,7 +792,7 @@ def technical_layers_page() -> Diagram:
         ("2 · Клієнтський стан і отримання даних", "TanStack Query · Zustand · Apollo Client · typed API functions", BLUE_PALE, BLUE),
         ("3 · Транспортні контракти", "GraphQL queries / mutations · REST export / admin commands", TEAL_LIGHT, TEAL),
         ("4 · Прикладні сервіси", "ProductAnalyticsService · ReportExportService · AdminSeedVariantsService", "#FFFFFF", TEAL),
-        ("5 · Доменні аналітичні модулі", "ForecastingService + Holt-Winters · RecommendationEngineService", PURPLE_LIGHT, PURPLE),
+        ("5 · Доменні аналітичні модулі", "ForecastingService · метод Хольта-Вінтерса · RecommendationEngineService", PURPLE_LIGHT, PURPLE),
         ("6 · Доступ до даних", "PrismaService · ORM · transactions", GREEN_LIGHT, GREEN),
         ("7 · Сховище", "PostgreSQL 16 · JSONB documents + relational tables", "#FFFFFF", GREEN),
     ]
@@ -1260,7 +857,7 @@ def c4_container_page() -> Diagram:
         180,
     )
     database = d.datastore(
-        "<b>Database</b><br>[PostgreSQL 16]<br>JSONB документи та 7 реляційних таблиць",
+        "<b>Database</b><br>[PostgreSQL 16]<br>8 таблиць, агрегати та налаштування у JSONB",
         750,
         540,
         390,
@@ -1301,386 +898,6 @@ def c4_container_page() -> Diagram:
     return d
 
 
-def backend_class_page() -> Diagram:
-    d = Diagram("UML Class Diagram", 2300, 1450)
-    d.title(
-        "UML-діаграма основних класів серверної частини",
-        "Класи та залежності відповідають backend/src",
-    )
-
-    def cls(name: str, fields: list[str], methods: list[str], x: int, y: int, w: int) -> str:
-        value = (
-            f"<div style='font-weight:bold;text-align:center;padding:7px;"
-            f"border-bottom:1px solid #000000'>{name}</div>"
-            + "".join(f"<div style='padding:2px 7px'>{field}</div>" for field in fields)
-            + "<div style='border-top:1px solid #000000;margin-top:5px'></div>"
-            + "".join(f"<div style='padding:2px 7px'>{method}</div>" for method in methods)
-        )
-        height = 48 + 25 * (len(fields) + len(methods))
-        return d.vertex(
-            value,
-            x,
-            y,
-            w,
-            height,
-            "rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;overflow=hidden;"
-            "fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=11;"
-            "fontColor=#000000;fontFamily=Consolas;spacing=0;",
-        )
-
-    resolver = cls(
-        "ProductAnalyticsResolver",
-        ["- productAnalyticsService"],
-        [
-            "+ overview(dateRange)",
-            "+ forecasts(dateRange, horizonDays)",
-            "+ recommendations()",
-            "+ updateRecommendationStatus(id, status)",
-            "+ login / register / currentUser",
-        ],
-        70,
-        160,
-        470,
-    )
-    product = cls(
-        "ProductAnalyticsService",
-        ["- prisma", "- forecastingService", "- recommendationEngine"],
-        [
-            "+ getOverview(dateRange)",
-            "+ getEventsAnalytics(dateRange)",
-            "+ getFunnelAnalytics(dateRange)",
-            "+ getRetentionAnalytics(dateRange)",
-            "+ getForecasts(dateRange, horizonDays)",
-            "+ getRecommendations()",
-            "+ updateRecommendationStatus(id, status)",
-            "- getAnalyticsDocument(key)",
-        ],
-        760,
-        130,
-        540,
-    )
-    report = cls(
-        "ReportExportService",
-        ["- prisma", "- productAnalyticsService"],
-        [
-            "+ generateReportExport(id, format, dateRange)",
-            "- getExportDataset(id, dateRange)",
-            "- createPdf(data)",
-            "- createCsv(data)",
-            "- createXlsx(data)",
-        ],
-        1690,
-        160,
-        520,
-    )
-    forecasting = cls(
-        "ForecastingService",
-        ["- engine : ForecastingEngine"],
-        ["+ generateForecasts(context) : ForecastMetric[]"],
-        80,
-        650,
-        430,
-    )
-    engine = cls(
-        "«interface» ForecastingEngine",
-        ["+ name : string"],
-        ["+ forecast(input) : EngineForecastResult"],
-        650,
-        650,
-        440,
-    )
-    holt = cls(
-        "HoltWintersForecastingEngine",
-        ["+ name", "- alpha = 0.45", "- beta = 0.25", "- gamma = 0.20"],
-        ["+ forecast(input)", "- smooth(values, seasonLength, ...)", "- confidenceScore(...)"],
-        80,
-        1030,
-        500,
-    )
-    recommendation = cls(
-        "RecommendationEngineService",
-        [],
-        [
-            "+ generateRecommendations(input)",
-            "- buildActivationFrictionRecommendation(...)",
-            "- buildFeatureRetentionRiskRecommendation(...)",
-        ],
-        1210,
-        650,
-        520,
-    )
-    seed = cls(
-        "AdminSeedVariantsService",
-        ["- prisma"],
-        ["+ listVariants()", "+ applyVariant(id)", "- readVariant(id)"],
-        1790,
-        650,
-        430,
-    )
-    prisma = cls(
-        "PrismaService",
-        ["«extends PrismaClient»"],
-        ["+ onModuleInit()", "+ $transaction(...)"],
-        830,
-        1110,
-        430,
-    )
-
-    d.edge(resolver, product, "делегує")
-    d.edge(report, product, "використовує")
-    d.edge(product, forecasting, "агрегація")
-    d.edge(product, recommendation, "контекст правил")
-    d.edge(forecasting, engine, "dependency injection")
-    d.edge(
-        holt,
-        engine,
-        "реалізує",
-        dashed=True,
-        arrow="block",
-        style_extra="endFill=0;",
-    )
-    for service in [product, report, seed]:
-        d.edge(service, prisma, "CRUD")
-    d.rect(
-        "GraphQL resolver і REST controllers є транспортними адаптерами; "
-        "основна логіка зосереджена в сервісах.",
-        615,
-        1340,
-        1070,
-        45,
-        font_size=11,
-    )
-    return d
-
-
-def package_page() -> Diagram:
-    d = Diagram("UML Package Diagram", 2150, 1250)
-    d.title("UML-діаграма пакетів монорепозиторію ProductPulse")
-
-    def package(label: str, x: int, y: int, w: int, h: int) -> str:
-        return d.vertex(
-            label,
-            x,
-            y,
-            w,
-            h,
-            "shape=folder;tabWidth=120;tabHeight=24;tabPosition=left;html=1;whiteSpace=wrap;"
-            "fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=13;fontStyle=1;"
-            "fontColor=#000000;fontFamily=Arial;verticalAlign=top;align=left;"
-            "spacingTop=32;spacingLeft=10;",
-        )
-
-    package("frontend", 60, 110, 920, 1020)
-    package("backend", 1080, 110, 1010, 790)
-    package("backend/prisma", 1080, 955, 1010, 175)
-
-    app = d.rect("app<br>router · providers · layouts", 120, 210, 300, 90, rounded=False)
-    pages = d.rect("pages<br>14 route pages", 540, 205, 350, 100, rounded=False)
-    features = d.rect("features<br>auth · workspace · theme", 120, 410, 300, 100, rounded=False)
-    widgets = d.rect("widgets<br>analytics · layout", 540, 410, 350, 100, rounded=False)
-    shared_api = d.rect("shared/api<br>client · queries · documents", 120, 640, 330, 110, rounded=False)
-    shared_ui = d.rect("shared/ui<br>reusable UI components", 540, 640, 350, 110, rounded=False)
-    i18n = d.rect("shared/i18n<br>uk / en messages", 330, 865, 350, 100, rounded=False)
-
-    transport = d.rect("transport<br>Resolver · REST Controllers", 1150, 210, 360, 100, rounded=False)
-    product = d.rect("product analytics<br>service · types · date range", 1640, 210, 360, 100, rounded=False)
-    forecasting = d.rect("forecasting<br>service · engine · types", 1150, 430, 360, 100, rounded=False)
-    recommendations = d.rect("recommendations<br>rule engine", 1640, 430, 360, 100, rounded=False)
-    reports = d.rect("report export<br>PDFKit · ExcelJS · CSV", 1150, 660, 360, 100, rounded=False)
-    admin_seed = d.rect("admin seed variants<br>controller · service", 1640, 660, 360, 100, rounded=False)
-    prisma_service = d.rect("PrismaService", 1500, 810, 250, 65, rounded=False)
-    schema = d.rect("schema.prisma<br>8 models", 1180, 1005, 350, 75, rounded=False)
-    variants = d.rect("seed-variants/*.json<br>5 сценаріїв", 1640, 1005, 350, 75, rounded=False)
-
-    d.edge(app, pages, "routes")
-    d.edge(pages, features, "state")
-    d.edge(pages, widgets, "composition")
-    d.edge(pages, shared_api, "data hooks")
-    d.edge(widgets, shared_ui, "UI primitives")
-    d.edge(app, i18n, "locale")
-    d.edge(shared_api, transport, "GraphQL / REST", dashed=True, arrow="open")
-    d.edge(transport, product)
-    d.edge(product, forecasting)
-    d.edge(product, recommendations)
-    d.edge(transport, reports)
-    d.edge(transport, admin_seed)
-    for pkg in [product, recommendations, reports, admin_seed]:
-        d.edge(pkg, prisma_service)
-    d.edge(prisma_service, schema, "generated client")
-    d.edge(variants, admin_seed, "read")
-    return d
-
-
-def recommendation_state_page() -> Diagram:
-    d = Diagram("Recommendation State Machine", 1900, 1120)
-    d.title(
-        "Діаграма станів рекомендації",
-        "Життєвий цикл у поточному клієнті та вплив повторної генерації",
-    )
-
-    initial = d.vertex(
-        "",
-        105,
-        485,
-        34,
-        34,
-        "ellipse;html=1;fillColor=#000000;strokeColor=#000000;",
-    )
-    absent = d.rect(
-        "<b>Не згенерована</b><br>умова правила не виконується",
-        235,
-        440,
-        340,
-        120,
-    )
-    open_state = d.rect(
-        "<b>Open</b><br>активна рекомендація",
-        790,
-        440,
-        300,
-        120,
-    )
-    accepted = d.rect(
-        "<b>Accepted</b><br>прийнята користувачем",
-        1355,
-        260,
-        330,
-        120,
-    )
-    rejected = d.rect(
-        "<b>Rejected</b><br>відхилена користувачем",
-        1355,
-        620,
-        330,
-        120,
-    )
-    api_other = d.rect(
-        "<b>Done / Ignored</b><br>дозволені TypeScript-типом та рядковою мутацією,"
-        "<br>але кнопки відсутні в поточній RecommendationCard",
-        725,
-        820,
-        430,
-        140,
-        dashed=True,
-        font_size=11,
-    )
-    final = d.vertex(
-        "",
-        1770,
-        485,
-        42,
-        42,
-        "ellipse;html=1;fillColor=#000000;strokeColor=#000000;",
-    )
-    d.vertex(
-        "",
-        1778,
-        493,
-        26,
-        26,
-        "ellipse;html=1;fillColor=#FFFFFF;strokeColor=#FFFFFF;",
-    )
-
-    d.edge(initial, absent)
-    d.edge(absent, open_state, "rule condition = true / statusFor → Open")
-    d.edge(open_state, accepted, "Натиснути Accept / upsert status")
-    d.edge(open_state, rejected, "Натиснути Reject / upsert status")
-    d.edge(accepted, rejected, "Змінити рішення на Rejected")
-    d.edge(rejected, accepted, "Змінити рішення на Accepted")
-    d.edge(open_state, api_other, "mutation із Done або Ignored", dashed=True, arrow="open")
-    d.edge(accepted, absent, "rule condition = false або seed reset", dashed=True, arrow="open")
-    d.edge(rejected, absent, "rule condition = false або seed reset", dashed=True, arrow="open")
-    d.edge(api_other, absent, "rule condition = false або seed reset", dashed=True, arrow="open")
-    d.edge(accepted, final, "рекомендація більше не генерується", dashed=True, arrow="open")
-    d.edge(rejected, final, "рекомендація більше не генерується", dashed=True, arrow="open")
-    d.rect(
-        "Accepted, Rejected, Done та Ignored відображаються у вкладці архіву, "
-        "бо клієнт вважає архівним будь-який status ≠ Open. "
-        "Зміна seed variant видаляє всі RecommendationState.",
-        405,
-        1015,
-        1090,
-        55,
-        font_size=11,
-    )
-    return d
-
-
-def report_sequence_page() -> Diagram:
-    d = Diagram("Report Export Sequence", 2200, 1360)
-    d.title("Діаграма послідовності експорту аналітичного звіту")
-
-    headers = [
-        ("Користувач", 45),
-        ("ReportsPage", 300),
-        ("reportsApi", 555),
-        ("ReportsController", 810),
-        ("ReportExport<br>Service", 1065),
-        ("ProductAnalytics<br>Service", 1320),
-        ("Prisma +<br>PostgreSQL", 1575),
-        ("PDFKit /<br>ExcelJS / CSV", 1830),
-    ]
-    centers: list[float] = []
-    for label, x in headers:
-        d.rect(label, x, 115, 200, 70, rounded=False, bold=True)
-        center = x + 100
-        centers.append(center)
-        d.vertex(
-            "",
-            center - 1,
-            185,
-            2,
-            1040,
-            "shape=line;direction=south;strokeColor=#000000;strokeWidth=1;"
-            "dashed=1;dashPattern=4 4;",
-        )
-
-    y = 245
-    step = 73
-
-    def msg(a: int, b: int, label: str, dashed: bool = False) -> None:
-        nonlocal y
-        d.point_edge(
-            centers[a],
-            y,
-            centers[b],
-            y,
-            label,
-            dashed=dashed,
-            arrow="open" if dashed else "block",
-            color="#000000",
-        )
-        y += step
-
-    msg(0, 1, "1. Обрати report, format та dateRange")
-    msg(1, 2, "2. exportReport(id, format, dateRange)")
-    msg(2, 3, "3. GET /reports/:id/export?format&startDate&endDate")
-    msg(3, 4, "4. generateReportExport(id, format, dateRange)")
-    msg(4, 6, "5. report.findUniqueOrThrow(id)")
-    msg(6, 4, "6. Report metadata", dashed=True)
-    msg(4, 5, "7. getOverview / events / revenue / retention / recommendations")
-    msg(5, 6, "8. Прочитати документи, таблиці та стани")
-    msg(6, 5, "9. Аналітичні дані", dashed=True)
-    msg(5, 4, "10. ReportExportDataset", dashed=True)
-    msg(4, 7, "11. createPdf / createXlsx / createCsv")
-    msg(7, 4, "12. Buffer + MIME type + file name", dashed=True)
-    msg(4, 3, "13. StreamableFile + Content-Disposition", dashed=True)
-    msg(3, 2, "14. HTTP binary response", dashed=True)
-    msg(2, 1, "15. Blob + saveBlob(fileName)", dashed=True)
-    msg(1, 0, "16. Завантажити PDF / CSV / XLSX", dashed=True)
-
-    d.rect(
-        "ReportExportService повторно використовує ProductAnalyticsService, "
-        "тому обчислення KPI й рекомендацій не дублюються у транспортному шарі.",
-        650,
-        1255,
-        900,
-        50,
-        font_size=11,
-    )
-    return d
-
-
 def bpmn_analytics_page() -> Diagram:
     d = Diagram("BPMN Analytics Decision Cycle", 2200, 1320)
     d.title("BPMN-процес аналітичної підтримки продуктового рішення")
@@ -1714,7 +931,7 @@ def bpmn_analytics_page() -> Diagram:
     read = d.rect("Прочитати агреговані документи та таблиці", 980, 825, 330, 90)
     compute = d.rect("Застосувати фільтр і сформувати KPI", 1395, 825, 300, 90)
     branch = d.diamond("Тип<br>операції", 1780, 815, 190, 110)
-    forecast = d.rect("Holt-Winters forecast", 1340, 1010, 260, 75)
+    forecast = d.rect("Прогноз за методом Хольта-Вінтерса", 1340, 1010, 260, 75)
     recommendations = d.rect("Застосувати rules і ranking", 1650, 1010, 270, 75)
     export = d.rect("Сформувати PDF / CSV / XLSX", 1970, 1005, 170, 90)
     end = d.vertex(
@@ -2147,7 +1364,7 @@ def _normalize_to_a3(model: ET.Element) -> ET.Element:
 
 
 def _add_a3_template_frame(
-    model: ET.Element, page_name: str, page_index: int, page_total: int
+    model: ET.Element, page_name: str
 ) -> None:
     template_xml = zlib.decompress(base64.b64decode(A3_TEMPLATE_MODEL))
     template_model = ET.fromstring(template_xml)
@@ -2156,30 +1373,28 @@ def _add_a3_template_frame(
     if template_root is None or target_root is None:
         raise ValueError("Invalid embedded A3 template")
 
-    replacements = {
-        "HbVusetRH44pK4iTnxOr-21": "ІС-51мп",
-        "18J7vTPEAXamO67nUgTu-12": "Шило Михайло",
-        "18J7vTPEAXamO67nUgTu-13": "",
-        "18J7vTPEAXamO67nUgTu-15": page_name,
-        "18J7vTPEAXamO67nUgTu-16": "КПІ ім. Ігоря Сікорського<br>Група ІС-51мп",
-        "18J7vTPEAXamO67nUgTu-25": "ІС-51мп",
-        "18J7vTPEAXamO67nUgTu-32": f"Аркуш {page_index}",
-        "18J7vTPEAXamO67nUgTu-33": f"Аркушів {page_total}",
+    # The physical signature boxes are reserved for the student and supervisor.
+    letter = APPENDIX_LETTERS.get(page_name)
+    fields = {
+        "12": ("Жураковська", 12.7),
+        "13": ("Шило", 12.7),
+        "14": ("ІС-51мп", 14.11),
+        "15": (f"ДОДАТОК {letter}" if letter else "", 14.11),
+        "16": ("Інформаційна система продуктової аналітики для ІТ-компанії", 22),
+        "17": (page_name, 19.76),
     }
-
-    template_elements: list[ET.Element] = []
-    for element in template_root:
-        if element.tag == "mxCell" and element.get("id") in {"0", "1"}:
-            continue
+    for offset, element in enumerate(template_root.findall("UserObject")):
+        key = element.attrib["id"]
         copied = copy.deepcopy(element)
-        object_id = copied.get("id")
-        if object_id in replacements:
-            copied.set("label", replacements[object_id])
-        template_elements.append(copied)
-
-    # Template first: its physical frame stays behind all editable diagram cells.
-    for offset, element in enumerate(template_elements):
-        target_root.insert(2 + offset, element)
+        copied.set("id", f"master-frame-{key}")
+        if key in fields:
+            label, size = fields[key]
+            copied.set(
+                "label",
+                f'<span style="font-family:Times New Roman;font-size:{size}px;'
+                f'color:#000000">{escape(label)}</span>',
+            )
+        target_root.insert(2 + offset, copied)
 
 
 def build_mxfile(diagrams: list[Diagram]) -> ET.Element:
@@ -2187,18 +1402,17 @@ def build_mxfile(diagrams: list[Diagram]) -> ET.Element:
         "mxfile",
         {
             "host": "Electron",
-            "modified": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "agent": "Codex",
             "version": "24.7.17",
             "type": "device",
             "compressed": "false",
         },
     )
-    page_total = len(diagrams)
     for index, diagram in enumerate(diagrams, 1):
         page = ET.SubElement(mxfile, "diagram", {"id": f"productpulse-{index}", "name": diagram.name})
-        model = _normalize_to_a3(diagram.model)
-        _add_a3_template_frame(model, diagram.name, index, page_total)
+        model = (copy.deepcopy(diagram.model) if diagram.model.get("masterLayout") else _normalize_to_a3(diagram.model))
+        model.attrib.pop("masterLayout", None)
+        _add_a3_template_frame(model, diagram.name)
         page.append(model)
     return mxfile
 
@@ -2210,52 +1424,24 @@ def write_xml(path: Path, root: ET.Element) -> None:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    pages = [
-        actors_page(),
-        use_case_page(),
-        architecture_page(),
-        er_page(),
-        db_schema_page(),
-        dfd_page(),
-        technical_layers_page(),
-        backend_page(),
-        forecasting_sequence_page(),
-        recommendation_activity_page(),
-        frontend_page(),
-        deployment_page(),
-        c4_container_page(),
-        backend_class_page(),
-        package_page(),
-        recommendation_state_page(),
-        report_sequence_page(),
-        bpmn_analytics_page(),
-    ]
-
-    names = [
-        "01-actors.drawio",
-        "02-use-case.drawio",
-        "03-system-architecture.drawio",
-        "04-logical-er.drawio",
-        "05-postgresql-schema.drawio",
-        "06-dfd-level-1.drawio",
-        "07-technical-layers.drawio",
-        "08-backend-components.drawio",
-        "09-forecasting-sequence.drawio",
-        "10-recommendation-activity.drawio",
-        "11-frontend-components.drawio",
-        "12-deployment.drawio",
-        "13-c4-container.drawio",
-        "14-backend-class-diagram.drawio",
-        "15-package-diagram.drawio",
-        "16-recommendation-state-machine.drawio",
-        "17-report-export-sequence.drawio",
-        "18-bpmn-analytics-decision-cycle.drawio",
-    ]
-
-    for filename, page in zip(names, pages):
+    pages = {
+        "01-actors.drawio": actors_page(),
+        "02-use-case.drawio": use_case_page(),
+        "03-system-architecture.drawio": architecture_page(),
+        "04-logical-er.drawio": er_page(),
+        "05-postgresql-schema.drawio": db_schema_page(),
+        "07-technical-layers.drawio": technical_layers_page(),
+        "08-backend-components.drawio": backend_page(),
+        "10-recommendation-activity.drawio": recommendation_activity_page(),
+        "13-c4-container.drawio": c4_container_page(),
+        "14-backend-class-diagram.drawio": backend_class_page(),
+        "16-recommendation-state-machine.drawio": recommendation_state_page(),
+        "17-report-export-sequence.drawio": report_sequence_page(),
+        "18-bpmn-analytics-decision-cycle.drawio": bpmn_analytics_page(),
+    }
+    for filename, page in pages.items():
         write_xml(OUT / filename, build_mxfile([page]))
-
-    write_xml(OUT / "productpulse-all-diagrams.drawio", build_mxfile(pages))
+    write_xml(OUT / "productpulse-all-diagrams.drawio", build_mxfile(list(pages.values())))
     print(f"Generated {len(pages)} individual diagrams and one combined file in {OUT}")
 
 

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from build_drawio_diagrams import APPENDIX_LETTERS
 import re
 from xml.etree import ElementTree as ET
 
@@ -40,13 +41,21 @@ def validate(path: Path) -> tuple[int, int]:
 
         cells = graph_root.findall("mxCell")
         template_objects = graph_root.findall("UserObject")
-        if len(template_objects) != 50:
-            raise ValueError(
-                f"{path.name}: expected 50 A3 template objects, found {len(template_objects)}"
-            )
-        template_labels = " ".join(obj.get("label", "") for obj in template_objects)
-        if any(stale in template_labels for stale in ("Мельник", "Коваль", "агротехніч", "ІА-21")):
-            raise ValueError(f"{path.name}: stale source-template text remains")
+        fields = {obj.get("id"): obj.get("label", "") for obj in template_objects}
+        if len(fields) != 20 or len(fields) != len(template_objects):
+            raise ValueError(f"{path.name}: incomplete master’s A3 frame")
+        expected = {
+            "master-frame-12": "Жураковська",
+            "master-frame-13": "Шило",
+            "master-frame-14": "ІС-51мп",
+            "master-frame-16": "Інформаційна система продуктової аналітики для ІТ-компанії",
+            "master-frame-17": diagram.attrib["name"],
+        }
+        letter = APPENDIX_LETTERS.get(diagram.attrib["name"])
+        expected["master-frame-15"] = f"ДОДАТОК {letter}" if letter else ""
+        for key, value in expected.items():
+            if key not in fields or re.sub(r"<[^>]+>", "", fields[key]) != value:
+                raise ValueError(f"{path.name}: incorrect drawing field {key}")
         page_width = float(model.get("pageWidth", "0"))
         page_height = float(model.get("pageHeight", "0"))
         if page_width != A3_WIDTH or page_height != A3_HEIGHT:
@@ -163,8 +172,14 @@ def validate(path: Path) -> tuple[int, int]:
 
 def main() -> None:
     files = sorted(DIAGRAMS.glob("*.drawio"))
-    if len(files) != 19:
-        raise ValueError(f"Expected 19 draw.io files, found {len(files)}")
+    if len(files) != 14:
+        raise ValueError(f"Expected 14 draw.io files, found {len(files)}")
+
+    individual_names = [ET.parse(p).getroot().find("diagram").get("name")
+                        for p in files if p.name != "productpulse-all-diagrams.drawio"]
+    combined = ET.parse(DIAGRAMS / "productpulse-all-diagrams.drawio").getroot()
+    if [p.get("name") for p in combined.findall("diagram")] != individual_names:
+        raise ValueError("Combined pages do not match the individual drawings")
 
     for path in files:
         pages, cells = validate(path)
