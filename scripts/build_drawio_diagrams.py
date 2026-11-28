@@ -424,6 +424,11 @@ def use_case_page() -> Diagram:
     decide=case("Прийняти або відхилити рекомендацію",1260,485)
     export=case("Завантажити звіт",1260,695)
     seed=case("Застосувати демонстраційний сценарій",500,738)
+    imported=case("Перевірити й підтвердити імпорт CSV",938,120)
+    history=case("Прочитати історію джерела та прогноз DAU",1260,230)
+    connection(d,user,imported,(1,.1),(0,.5),[(370,404),(370,99),(916,99),(916,163.5)],arrow="none")
+    connection(d,imported,history,(1,.5),(.5,0),[(1415,163.5)],arrow="open",dashed=True)
+    label(d,"після імпорту",1270,127,145,28)
     for terminal in [login,register]:
         connection(d,guest,terminal,(1,0.5),(0,0.5),arrow="none")
     for terminal in [overview,forecast]:
@@ -439,76 +444,92 @@ def use_case_page() -> Diagram:
 
 
 def architecture_page() -> Diagram:
-    d=sheet("Структурна схема інформаційної системи")
-    client=box(d,"<b>Клієнтський застосунок</b><br>React · TanStack Router · TanStack Query<br><br>Панелі показників, прогнози, рекомендації й звіти<br>Мовні версії інтерфейсу: українська та англійська",165,200,485,240)
-    api=box(d,"<b>Сервер застосунку</b><br>NestJS · Apollo Server<br><br>Оброблення аналітичних запитів, прогнозування, формування рекомендацій та файлів",930,200,510,240)
-    web=box(d,"<b>Локальне сховище браузера</b><br>Токен, профіль та обраний період",165,628,485,150)
-    db=box(d,"<b>База даних PostgreSQL</b><br>Агреговані показники, метадані звітів, налаштування та стани рекомендацій",930,610,510,184,shape="cylinder",extra="spacingTop=38;")
-    connection(d,client,api,(1,0.35),(0,0.35));label(d,"GraphQL / HTTP",660,236,255,38)
-    connection(d,client,api,(1,0.72),(0,0.72));label(d,"REST / HTTP",660,331,255,34)
-    connection(d,client,web);connection(d,api,db)
-    label(d,"Зберігання стану",420,496,230,40);label(d,"Prisma ORM / SQL",1190,496,220,40)
+    d = sheet("Структурна схема інформаційної системи")
+    browser = box(d, "<b>Вебклієнт ProductPulse</b><br>React · імпорт CSV, прогноз DAU,<br>рекомендації та звіти", 135, 155, 390, 145)
+    client = box(d, "<b>Зовнішній MCP-клієнт</b><br>Запити історії показника та підстав рекомендації", 135, 584, 390, 145)
+    bridge = box(d, "<b>MCP-сервер</b><br>Прив’язка до джерела<br>і токена сесії", 645, 584, 300, 145)
+    api = box(d, "<b>Сервер ProductPulse</b><br>NestJS · GraphQL і REST<br><br>Автентифікація, перевірка пакета,<br>прогнозування та правила", 1080, 140, 480, 175)
+    db = box(d, "<b>PostgreSQL</b><br>Сесії, джерела, пакети, денні<br>спостереження та стани рішень", 1080, 567, 480, 162, shape="cylinder", extra="spacingTop=32;")
+    connection(d, browser, api, (1,.5),(0,.5))
+    label(d, "GraphQL / REST через HTTP", 557, 175, 480, 40)
+    connection(d, client, bridge, (1,.5),(0,.5))
+    label(d, "stdio", 527, 612, 118, 36)
+    connection(d, bridge, api, (.5,0),(0,.85), [(795,288.75)])
+    label(d, "REST · доступ до даних джерела", 810, 395, 285, 60)
+    connection(d, api, db)
+    label(d, "Prisma ORM", 1335, 426, 214, 38)
     return d
 
 
 def backend_page() -> Diagram:
-    d=sheet("Діаграма компонентів серверної частини")
-    def comp(t,x,y,w=370,h=94):
-        return box(d,t,x,y,w,h,extra="rounded=0;")
-    r=comp("«component»<br><b>ProductAnalyticsResolver</b>",142,112)
-    c=comp("«component»<br><b>ReportsController</b>",635,112)
-    a=comp("«component»<br><b>AdminSeedVariantsController</b>",1110,112,410)
-    p=comp("«component»<br><b>ProductAnalyticsService</b>",142,325)
-    e=comp("«component»<br><b>ReportExportService</b>",635,325)
-    s=comp("«component»<br><b>AdminSeedVariantsService</b>",1110,325,410)
-    f=comp("«component»<br><b>ForecastingService</b>",116,600,315)
-    re=comp("«component»<br><b>RecommendationEngineService</b>",462,600,395)
-    pr=comp("«component»<br><b>PrismaService</b>",1080,600,350)
-    eng=comp("«component»<br><b>HoltWintersForecastingEngine</b>",116,800,370)
-    db=comp("<b>PostgreSQL</b>",1080,800,350)
-    for l,rh in [(r,p),(c,e),(a,s),(f,eng),(pr,db)]:connection(d,l,rh)
-    connection(d,e,p,(0,.5),(1,.5))
-    connection(d,p,f,(.35,1),(.5,0),[(271.5,510),(273.5,510)])
-    connection(d,p,re,(.77,1),(.5,0),[(427,483),(659.5,483)])
-    connection(d,p,pr,(1,.82),(.13,0),[(553,402),(553,453),(1125.5,453)])
-    connection(d,e,pr,(.65,1),(.5,0),[(875.5,515),(1255,515)])
-    connection(d,s,pr,(.64,1),(.95,0),[(1372.4,550),(1412.5,550)])
+    d = sheet("Діаграма компонентів серверної частини")
+    paths = [
+        ("GraphQL · ProductAnalyticsResolver", "ProductAnalyticsService", "Огляд, прогноз та рекомендації"),
+        ("REST · ReportsController", "ReportExportService", "Формування PDF, CSV, XLSX"),
+        ("REST · AdminSeedVariantsController", "AdminSeedVariantsService", "Перемикання демонстраційних даних"),
+        ("REST · DailyMetricsController", "DailyMetricsService", "Перегляд, імпорт і читання агрегатів"),
+    ]
+    for i, (endpoint, service, purpose) in enumerate(paths):
+        x = 113 + i * 371
+        a = box(d, endpoint, x, 145, 345, 95)
+        b = box(d, f"<b>{service}</b><br>{purpose}", x, 335, 345, 115)
+        connection(d, a, b)
+    data = box(d, "<b>PrismaService</b><br>Доступ до прикладних даних", 550, 560, 570, 90)
+    for i in range(4):
+        x = 113 + i * 371 + 172.5
+        target = 550 + (i + 0.5) * 570 / 4
+        d.point_edge(x, 450, x, 490 + i * 13, "", arrow="none")
+        d.point_edge(x, 490 + i * 13, target, 490 + i * 13, "", arrow="none")
+        d.point_edge(target, 490 + i * 13, target, 560, "", arrow="block")
+    db = box(d, "<b>PostgreSQL</b>", 650, 725, 370, 90, shape="cylinder")
+    connection(d, data, db)
+    box(d, "ProductAnalyticsService викликає ForecastingService та RecommendationEngineService.", 115, 696, 445, 108)
+    box(d, "ImportUserGuard перевіряє сесію. DailyMetricsService використовує рушій прогнозу й правило активації.", 1110, 692, 465, 124)
     return d
 
 
 def db_schema_page() -> Diagram:
-    d=sheet("Фізична схема бази даних PostgreSQL")
-    # Use the persisted field names, including the @map mappings in schema.prisma.
-    tables=[
-      ("users",["id · text · PK","name · text","email · text · UQ","role · text","created_at · timestamp(3)","avatar_initials · text"]),
-      ("analytics_documents",["key · text · PK","payload · jsonb","updated_at · timestamp(3)"]),
-      ("recommendation_states",["id · text · PK","type · text · UQ","status · text","updated_at · timestamp(3)"]),
-      ("reports",["id · text · PK","name · text","type · text","owner · text","updated_at · text","status · text","preview · text"]),
-      ("cohort_rows",["id · text · PK","cohort · text","source · text","plan · text","users · integer"]+[f"{f} · float8" for f in ["week0","week1","week2","week3","week4","month2","month3"]]),
-      ("segment_metrics",["id · text · PK","segment · text","users · integer"]+[f"{f} · float8" for f in ["retention","revenue","churn","ltv"]]),
-      ("experiment_metrics",["id · text · PK","name · text","start_date · text","end_date · text","variant_a · text","variant_b · text","conversion · float8","confidence · float8","winner · text","activation_uplift · float8","revenue_uplift · float8","retention_uplift · float8","status · text"]),
-      ("settings",["id · text · PK","general · jsonb","users · jsonb","roles · jsonb","notification_rules · jsonb","kpi_targets · jsonb"])]
-    for i,(name,fields) in enumerate(tables):
-        x=115+(i%4)*371; y=116 if i<4 else 440
-        value=f"<div style='text-align:center;border-bottom:1px solid black;padding:7px'><b>{name}</b></div><div style='padding:6px 12px'>"+"<br>".join(fields)+"</div>"
-        box(d,value,x,y,340,66+24*len(fields),size=18,extra="align=left;verticalAlign=top;spacing=0;")
-    label(d,"PK — первинний ключ. UQ — обмеження унікальності. Усі поля обов’язкові. Зовнішніх ключів у схемі немає.",115,858,1449,46)
+    d = sheet("Фізична схема бази даних PostgreSQL")
+    # The first eight relations implement the demonstration and reporting features.
+    core = [
+        ("users", "id (PK), email (UQ), name, role,<br>created_at, avatar_initials,<br>password_hash (nullable)"),
+        ("analytics_documents", "key (PK), payload (jsonb),<br>updated_at"),
+        ("recommendation_states", "id (PK), type (UQ), status,<br>updated_at"),
+        ("reports", "id (PK), name, type, owner,<br>updated_at, status, preview"),
+        ("cohort_rows", "id (PK), cohort, source, plan, users,<br>week0 … week4, month2, month3"),
+        ("segment_metrics", "id (PK), segment, users, retention,<br>revenue, churn, ltv"),
+        ("experiment_metrics", "id (PK), name, start_date, end_date,<br>variant_a, variant_b, conversion,<br>confidence, winner, status,<br>activation_uplift, revenue_uplift, retention_uplift"),
+        ("settings", "id (PK), general, users, roles,<br>notification_rules, kpi_targets"),
+    ]
+    for i, (name, fields) in enumerate(core):
+        box(d, f"<b>{name}</b><hr>{fields}", 110+(i%4)*375, 95+(i//4)*150, 355, 130, size=17)
+    def relation(name, fields, x, y, w=420):
+        return box(d, f"<b>{name}</b><hr>{fields}", x, y, w, 125, size=17)
+    relation("user_sessions", "PK: token_hash · expires_at<br>FK: user_id → users.id", 112, 434)
+    source = relation("metric_sources", "PK: (user_id, source)<br>timezone", 615, 434)
+    state = relation("imported_recommendation_states", "PK: (user_id, source, type)<br>status", 1130, 434, 445)
+    batch = relation("metric_import_batches", "PK: (user_id, source, import_id)<br>imported_at", 615, 690)
+    daily = relation("daily_metrics", "PK: (user_id, source, date)<br>dau, signups, activated, paid, import_id", 1130, 690, 445)
+    connection(d, state, source, (0,.5),(1,.5))
+    connection(d, batch, source, (.5,0),(.5,1))
+    connection(d, daily, batch, (0,.5),(1,.5))
+    label(d, "PK — первинний ключ. UQ — унікальність. Стрілки спрямовано від складеного зовнішнього ключа до первинного ключа батьківської таблиці.", 112, 840, 1450, 52, 18)
     return d
 
 
 def recommendation_activity_page() -> Diagram:
     d=sheet("Схема алгоритму формування рекомендацій")
     start=box(d,"Початок",674,90,320,50,shape="ellipse")
-    load=box(d,"Прочитати агреговані дані та збережені стани рекомендацій",570,180,530,64)
+    load=box(d,"Обрати контур: демонстраційні агрегати або остання денна когорта джерела CSV",570,180,530,64)
     rule=box(d,"Обрати чергове правило",666,281,336,52)
     cond=box(d,"Умову правила<br>виконано?",692,373,285,120,shape="rhombus")
-    add=box(d,"Сформувати рекомендацію та підставити збережений статус або Open",1100,396,430,80)
+    add=box(d,"Зафіксувати виконані умови та відновити збережений стан або Open",1100,396,430,80)
     more=box(d,"Залишилися<br>правила?",692,553,285,110,shape="rhombus")
     sort=box(d,"Впорядкувати рекомендації за критичністю, далі за оцінкою впевненості",560,705,550,68)
-    end=box(d,"Повернути список через GraphQL",625,819,420,62,shape="ellipse")
-    box(d,"<b>Правило активації</b><br>Активація нижча за 62 % або конверсія найслабшого кроку нижча за 35 %.",117,130,388,144)
-    box(d,"<b>Правило утримання</b><br>Для функції з найнижчим утриманням: статус відмінний від Good або відставання від середнього становить щонайменше 8 в. п.",117,315,388,186)
-    box(d,"<b>Відображення</b><br>Клієнт перекладає елементи інтерфейсу. Текст рекомендації надходить із сервера англійською.",1165,708,380,145)
+    end=box(d,"Повернути результат через GraphQL або REST",625,819,420,62,shape="ellipse")
+    box(d,"<b>Правило активації</b><br>Активації / реєстрації &lt; 62 % або оплати / активації &lt; 35 %. Нульовий знаменник виключає оцінку відповідної частки.",117,130,388,144)
+    box(d,"<b>Правило утримання</b><br>Для функції з найнижчим утриманням: статус Warning чи Critical або відставання від середнього становить щонайменше 8 в. п.",117,315,388,186)
+    box(d,"<b>Відображення</b><br>Сервер повертає пояснення українською або англійською. Для імпорту додає дату, джерело та ідентифікатор пакета.",1165,708,380,145)
     for l,r in [(start,load),(load,rule),(rule,cond),(cond,more),(more,sort),(sort,end)]:connection(d,l,r)
     connection(d,cond,add,(1,.5),(0,.5));label(d,"Так",998,396,72,30)
     label(d,"Ні",848,502,60,30)
@@ -519,25 +540,25 @@ def recommendation_activity_page() -> Diagram:
 
 
 def backend_class_page() -> Diagram:
-    d=sheet("Діаграма класів серверної частини")
-    def cls(name,fields,methods,x,y,w,h):
-        value=f"<div style='text-align:center;padding:6px;border-bottom:1px solid black'><b>{name}</b></div>"
-        if fields:value+="<div style='padding:6px 10px;border-bottom:1px solid black'>"+"<br>".join(fields)+"</div>"
-        value+="<div style='padding:6px 10px'>"+"<br>".join(methods)+"</div>"
-        return box(d,value,x,y,w,h,size=18,extra="align=left;verticalAlign=top;spacing=0;")
-    resolver=cls("ProductAnalyticsResolver",["− productAnalyticsService"],["+ forecasts(dateRange, horizonDays)","+ recommendations()"],122,129,373,155)
-    product=cls("ProductAnalyticsService",["− forecastingService","− recommendationEngine","− prisma"],["+ getForecasts(dateRange, horizonDays)","+ getRecommendations()","+ updateRecommendationStatus(id, status)"],605,104,478,235)
-    prisma=cls("PrismaService",[],["+ onModuleInit()"],1205,132,330,100)
-    service=cls("ForecastingService",["− engine: ForecastingEngine"],["+ generateForecasts(context)"],128,445,412,143)
-    rec=cls("RecommendationEngineService",[],["+ generateRecommendations(input)","− buildActivationFrictionRecommendation(…)","− buildFeatureRetentionRiskRecommendation(…)"],816,429,706,160)
-    eng=cls("«interface» ForecastingEngine",["+ name: string"],["+ forecast(input): EngineForecastResult"],132,725,498,145)
-    impl=cls("HoltWintersForecastingEngine",["+ name: string"],["+ forecast(input): EngineForecastResult","− smooth(…)","− confidenceScore(…)"],817,695,586,185)
-    connection(d,resolver,product,(1,.5),(0,.45))
-    connection(d,product,prisma,(1,.35),(0,.55))
-    connection(d,product,service,(.22,1),(.5,0),[(710,387),(334,387)])
-    connection(d,product,rec,(.78,1),(.5,0),[(978,387),(1169,387)])
-    connection(d,service,eng)
-    connection(d,impl,eng,(0,.55),(1,.5),dashed=True,hollow=True)
+    d = sheet("Діаграма класів серверної частини")
+    def cls(name, methods, x, y, width=430):
+        return box(d, "<b>"+name+"</b><hr>"+"<br>".join(methods), x, y, width, 130)
+    controller = cls("DailyMetricsController", ["+ preview(), import(), read()", "+ list(), change(), changeViaPost()"], 115, 115)
+    resolver = cls("ProductAnalyticsResolver", ["+ forecasts(), recommendations()", "+ updateRecommendationStatus()"], 1110, 115)
+    daily = cls("DailyMetricsService", ["+ import(), read(), list(), changeStatus()", "− forecast()"], 115, 363)
+    product = cls("ProductAnalyticsService", ["+ getForecasts(), getRecommendations()", "+ getCurrentUser(), updateRecommendationStatus()"], 1110, 363)
+    rules = cls("RecommendationEngineService", ["+ generateRecommendations()", "+ activation() · − featureRetention()"], 615, 362, 410)
+    engine = cls("«interface» ForecastingEngine", ["+ forecast(input): EngineForecastResult"], 115, 677)
+    impl = cls("HoltWintersForecastingEngine", ["+ forecast(input): EngineForecastResult"], 615, 677, 410)
+    service = cls("ForecastingService", ["+ generateForecasts(context)"], 1110, 677)
+    connection(d, controller, daily)
+    connection(d, resolver, product)
+    connection(d, daily, rules, (1,.5),(0,.5))
+    connection(d, product, rules, (0,.5),(1,.5))
+    connection(d, daily, engine)
+    connection(d, product, service)
+    connection(d, impl, engine, (0,.5),(1,.5), dashed=True, hollow=True)
+    connection(d, service, engine, (.5,1),(.5,1), [(1325,860),(330,860)])
     return d
 
 
@@ -558,8 +579,8 @@ def recommendation_state_page() -> Diagram:
     connection(d,active,accepted,(1,.3),(0,.85),[(1060,353),(1060,225)])
     connection(d,active,rejected,(1,.7),(0,.15),[(1060,397),(1060,552)])
     label(d,"Прийняти",1060,268,135,35);label(d,"Відхилити",1060,468,135,35)
-    box(d,"<b>Архів інтерфейсу</b><br>Рекомендації зі статусом, відмінним від Open, відображаються в архіві. У цій вкладці кнопки зміни статусу відсутні.",228,720,611,137)
-    box(d,"<b>Повторна генерація</b><br>Коли умова правила не виконується, рекомендація зникає зі списку. Її статус у базі зберігається до скидання демонстраційного сценарію.",887,720,627,137)
+    box(d,"<b>Архів інтерфейсу</b><br>У центрі рекомендацій неактивні рішення показано в архіві. У джерелі CSV рішення зберігається за власником, джерелом і типом правила.",228,720,611,137)
+    box(d,"<b>Повторна генерація</b><br>Коли умова правила не виконується, рекомендація зникає зі списку. Повтор імпортованого пакета зберігає рішення. Скидання демонстраційного сценарію стосується окремого контуру.",887,720,627,137)
     return d
 
 
@@ -584,7 +605,7 @@ def report_sequence_page() -> Diagram:
     message(4,2,687,"Метадані звіту",True)
     message(2,1,749,"Буфер, тип вмісту та ім’я файлу",True)
     message(1,0,805,"HTTP-відповідь із файлом",True)
-    label(d,"Сервіс формує PDF, CSV або XLSX. Контролер установлює заголовки відповіді, клієнт зберігає отриманий файл.",140,850,1390,46)
+    label(d,"Експорт PDF, CSV та XLSX використовує дані звітного контуру. Денний CSV користувача надходить окремим маршрутом імпорту.",140,850,1390,46)
     return d
 
 

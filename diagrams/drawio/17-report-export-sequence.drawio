@@ -260,7 +260,7 @@
         <mxCell id="c31" value="HTTP-відповідь із файлом" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=16;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="217" y="762" width="274" height="39" as="geometry" />
         </mxCell>
-        <mxCell id="c32" value="Сервіс формує PDF, CSV або XLSX. Контролер установлює заголовки відповіді, клієнт зберігає отриманий файл." style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=17;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1">
+        <mxCell id="c32" value="Експорт PDF, CSV та XLSX використовує дані звітного контуру. Денний CSV користувача надходить окремим маршрутом імпорту." style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=17;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="140" y="850" width="1390" height="46" as="geometry" />
         </mxCell>
       </root>

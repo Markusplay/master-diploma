@@ -128,7 +128,7 @@
         <mxCell id="c2" value="Початок" style="shape=ellipse;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
           <mxGeometry x="674" y="90" width="320" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="c3" value="Прочитати агреговані дані та збережені стани рекомендацій" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+        <mxCell id="c3" value="Обрати контур: демонстраційні агрегати або остання денна когорта джерела CSV" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
           <mxGeometry x="570" y="180" width="530" height="64" as="geometry" />
         </mxCell>
         <mxCell id="c4" value="Обрати чергове правило" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
@@ -137,7 +137,7 @@
         <mxCell id="c5" value="Умову правила&lt;br&gt;виконано?" style="shape=rhombus;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
           <mxGeometry x="692" y="373" width="285" height="120" as="geometry" />
         </mxCell>
-        <mxCell id="c6" value="Сформувати рекомендацію та підставити збережений статус або Open" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+        <mxCell id="c6" value="Зафіксувати виконані умови та відновити збережений стан або Open" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
           <mxGeometry x="1100" y="396" width="430" height="80" as="geometry" />
         </mxCell>
         <mxCell id="c7" value="Залишилися&lt;br&gt;правила?" style="shape=rhombus;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
@@ -146,16 +146,16 @@
         <mxCell id="c8" value="Впорядкувати рекомендації за критичністю, далі за оцінкою впевненості" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
           <mxGeometry x="560" y="705" width="550" height="68" as="geometry" />
         </mxCell>
-        <mxCell id="c9" value="Повернути список через GraphQL" style="shape=ellipse;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+        <mxCell id="c9" value="Повернути результат через GraphQL або REST" style="shape=ellipse;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
           <mxGeometry x="625" y="819" width="420" height="62" as="geometry" />
         </mxCell>
-        <mxCell id="c10" value="&lt;b&gt;Правило активації&lt;/b&gt;&lt;br&gt;Активація нижча за 62 % або конверсія найслабшого кроку нижча за 35 %." style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+        <mxCell id="c10" value="&lt;b&gt;Правило активації&lt;/b&gt;&lt;br&gt;Активації / реєстрації &amp;lt; 62 % або оплати / активації &amp;lt; 35 %. Нульовий знаменник виключає оцінку відповідної частки." style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
           <mxGeometry x="117" y="130" width="388" height="144" as="geometry" />
         </mxCell>
-        <mxCell id="c11" value="&lt;b&gt;Правило утримання&lt;/b&gt;&lt;br&gt;Для функції з найнижчим утриманням: статус відмінний від Good або відставання від середнього становить щонайменше 8 в. п." style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+        <mxCell id="c11" value="&lt;b&gt;Правило утримання&lt;/b&gt;&lt;br&gt;Для функції з найнижчим утриманням: статус Warning чи Critical або відставання від середнього становить щонайменше 8 в. п." style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
           <mxGeometry x="117" y="315" width="388" height="186" as="geometry" />
         </mxCell>
-        <mxCell id="c12" value="&lt;b&gt;Відображення&lt;/b&gt;&lt;br&gt;Клієнт перекладає елементи інтерфейсу. Текст рекомендації надходить із сервера англійською." style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+        <mxCell id="c12" value="&lt;b&gt;Відображення&lt;/b&gt;&lt;br&gt;Сервер повертає пояснення українською або англійською. Для імпорту додає дату, джерело та ідентифікатор пакета." style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
           <mxGeometry x="1165" y="708" width="380" height="145" as="geometry" />
         </mxCell>
         <mxCell id="e13" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c2" target="c3">

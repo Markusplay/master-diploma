@@ -194,10 +194,10 @@
         <mxCell id="c18" value="Відхилити" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=17;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1060" y="468" width="135" height="35" as="geometry" />
         </mxCell>
-        <mxCell id="c19" value="&lt;b&gt;Архів інтерфейсу&lt;/b&gt;&lt;br&gt;Рекомендації зі статусом, відмінним від Open, відображаються в архіві. У цій вкладці кнопки зміни статусу відсутні." style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+        <mxCell id="c19" value="&lt;b&gt;Архів інтерфейсу&lt;/b&gt;&lt;br&gt;У центрі рекомендацій неактивні рішення показано в архіві. У джерелі CSV рішення зберігається за власником, джерелом і типом правила." style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
           <mxGeometry x="228" y="720" width="611" height="137" as="geometry" />
         </mxCell>
-        <mxCell id="c20" value="&lt;b&gt;Повторна генерація&lt;/b&gt;&lt;br&gt;Коли умова правила не виконується, рекомендація зникає зі списку. Її статус у базі зберігається до скидання демонстраційного сценарію." style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+        <mxCell id="c20" value="&lt;b&gt;Повторна генерація&lt;/b&gt;&lt;br&gt;Коли умова правила не виконується, рекомендація зникає зі списку. Повтор імпортованого пакета зберігає рішення. Скидання демонстраційного сценарію стосується окремого контуру." style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
           <mxGeometry x="887" y="720" width="627" height="137" as="geometry" />
         </mxCell>
       </root>

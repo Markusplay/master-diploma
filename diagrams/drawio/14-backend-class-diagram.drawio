@@ -125,54 +125,58 @@
             <mxGeometry height="78.74" width="472.44" x="1161.415" y="1070.864" as="geometry" />
           </mxCell>
         </UserObject>
-        <mxCell id="c2" value="&lt;div style='text-align:center;padding:6px;border-bottom:1px solid black'&gt;&lt;b&gt;ProductAnalyticsResolver&lt;/b&gt;&lt;/div&gt;&lt;div style='padding:6px 10px;border-bottom:1px solid black'&gt;− productAnalyticsService&lt;/div&gt;&lt;div style='padding:6px 10px'&gt;+ forecasts(dateRange, horizonDays)&lt;br&gt;+ recommendations()&lt;/div&gt;" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=18;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
-          <mxGeometry x="122" y="129" width="373" height="155" as="geometry" />
+        <mxCell id="c2" value="&lt;b&gt;DailyMetricsController&lt;/b&gt;&lt;hr&gt;+ preview(), import(), read()&lt;br&gt;+ list(), change(), changeViaPost()" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="115" y="115" width="430" height="130" as="geometry" />
         </mxCell>
-        <mxCell id="c3" value="&lt;div style='text-align:center;padding:6px;border-bottom:1px solid black'&gt;&lt;b&gt;ProductAnalyticsService&lt;/b&gt;&lt;/div&gt;&lt;div style='padding:6px 10px;border-bottom:1px solid black'&gt;− forecastingService&lt;br&gt;− recommendationEngine&lt;br&gt;− prisma&lt;/div&gt;&lt;div style='padding:6px 10px'&gt;+ getForecasts(dateRange, horizonDays)&lt;br&gt;+ getRecommendations()&lt;br&gt;+ updateRecommendationStatus(id, status)&lt;/div&gt;" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=18;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
-          <mxGeometry x="605" y="104" width="478" height="235" as="geometry" />
+        <mxCell id="c3" value="&lt;b&gt;ProductAnalyticsResolver&lt;/b&gt;&lt;hr&gt;+ forecasts(), recommendations()&lt;br&gt;+ updateRecommendationStatus()" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="115" width="430" height="130" as="geometry" />
         </mxCell>
-        <mxCell id="c4" value="&lt;div style='text-align:center;padding:6px;border-bottom:1px solid black'&gt;&lt;b&gt;PrismaService&lt;/b&gt;&lt;/div&gt;&lt;div style='padding:6px 10px'&gt;+ onModuleInit()&lt;/div&gt;" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=18;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
-          <mxGeometry x="1205" y="132" width="330" height="100" as="geometry" />
+        <mxCell id="c4" value="&lt;b&gt;DailyMetricsService&lt;/b&gt;&lt;hr&gt;+ import(), read(), list(), changeStatus()&lt;br&gt;− forecast()" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="115" y="363" width="430" height="130" as="geometry" />
         </mxCell>
-        <mxCell id="c5" value="&lt;div style='text-align:center;padding:6px;border-bottom:1px solid black'&gt;&lt;b&gt;ForecastingService&lt;/b&gt;&lt;/div&gt;&lt;div style='padding:6px 10px;border-bottom:1px solid black'&gt;− engine: ForecastingEngine&lt;/div&gt;&lt;div style='padding:6px 10px'&gt;+ generateForecasts(context)&lt;/div&gt;" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=18;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
-          <mxGeometry x="128" y="445" width="412" height="143" as="geometry" />
+        <mxCell id="c5" value="&lt;b&gt;ProductAnalyticsService&lt;/b&gt;&lt;hr&gt;+ getForecasts(), getRecommendations()&lt;br&gt;+ getCurrentUser(), updateRecommendationStatus()" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="363" width="430" height="130" as="geometry" />
         </mxCell>
-        <mxCell id="c6" value="&lt;div style='text-align:center;padding:6px;border-bottom:1px solid black'&gt;&lt;b&gt;RecommendationEngineService&lt;/b&gt;&lt;/div&gt;&lt;div style='padding:6px 10px'&gt;+ generateRecommendations(input)&lt;br&gt;− buildActivationFrictionRecommendation(…)&lt;br&gt;− buildFeatureRetentionRiskRecommendation(…)&lt;/div&gt;" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=18;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
-          <mxGeometry x="816" y="429" width="706" height="160" as="geometry" />
+        <mxCell id="c6" value="&lt;b&gt;RecommendationEngineService&lt;/b&gt;&lt;hr&gt;+ generateRecommendations()&lt;br&gt;+ activation() · − featureRetention()" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="615" y="362" width="410" height="130" as="geometry" />
         </mxCell>
-        <mxCell id="c7" value="&lt;div style='text-align:center;padding:6px;border-bottom:1px solid black'&gt;&lt;b&gt;«interface» ForecastingEngine&lt;/b&gt;&lt;/div&gt;&lt;div style='padding:6px 10px;border-bottom:1px solid black'&gt;+ name: string&lt;/div&gt;&lt;div style='padding:6px 10px'&gt;+ forecast(input): EngineForecastResult&lt;/div&gt;" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=18;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
-          <mxGeometry x="132" y="725" width="498" height="145" as="geometry" />
+        <mxCell id="c7" value="&lt;b&gt;«interface» ForecastingEngine&lt;/b&gt;&lt;hr&gt;+ forecast(input): EngineForecastResult" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="115" y="677" width="430" height="130" as="geometry" />
         </mxCell>
-        <mxCell id="c8" value="&lt;div style='text-align:center;padding:6px;border-bottom:1px solid black'&gt;&lt;b&gt;HoltWintersForecastingEngine&lt;/b&gt;&lt;/div&gt;&lt;div style='padding:6px 10px;border-bottom:1px solid black'&gt;+ name: string&lt;/div&gt;&lt;div style='padding:6px 10px'&gt;+ forecast(input): EngineForecastResult&lt;br&gt;− smooth(…)&lt;br&gt;− confidenceScore(…)&lt;/div&gt;" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=18;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;align=left;verticalAlign=top;spacing=0;" vertex="1" parent="1">
-          <mxGeometry x="817" y="695" width="586" height="185" as="geometry" />
+        <mxCell id="c8" value="&lt;b&gt;HoltWintersForecastingEngine&lt;/b&gt;&lt;hr&gt;+ forecast(input): EngineForecastResult" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="615" y="677" width="410" height="130" as="geometry" />
         </mxCell>
-        <mxCell id="e9" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.45;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c2" target="c3">
+        <mxCell id="c9" value="&lt;b&gt;ForecastingService&lt;/b&gt;&lt;hr&gt;+ generateForecasts(context)" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="677" width="430" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c2" target="c4">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="e10" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=1;exitY=0.35;entryX=0;entryY=0.55;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c3" target="c4">
+        <mxCell id="e11" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c3" target="c5">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="e11" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=0.22;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c3" target="c5">
+        <mxCell id="e12" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c4" target="c6">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e13" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c5" target="c6">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e14" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c4" target="c7">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e15" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c5" target="c9">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e16" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;endArrow=block;endFill=0;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=1;" source="c8" target="c7">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e17" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=1;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c9" target="c7">
           <mxGeometry as="geometry" relative="1">
             <Array as="points">
-              <mxPoint x="710" y="387" />
-              <mxPoint x="334" y="387" />
+              <mxPoint x="1325" y="860" />
+              <mxPoint x="330" y="860" />
             </Array>
           </mxGeometry>
-        </mxCell>
-        <mxCell id="e12" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=0.78;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c3" target="c6">
-          <mxGeometry as="geometry" relative="1">
-            <Array as="points">
-              <mxPoint x="978" y="387" />
-              <mxPoint x="1169" y="387" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e13" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c5" target="c7">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="e14" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=0;exitY=0.55;entryX=1;entryY=0.5;endArrow=block;endFill=0;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=1;" source="c8" target="c7">
-          <mxGeometry as="geometry" relative="1" />
         </mxCell>
       </root>
     </mxGraphModel>

@@ -125,41 +125,48 @@
             <mxGeometry height="78.74" width="472.44" x="1161.415" y="1070.864" as="geometry" />
           </mxCell>
         </UserObject>
-        <mxCell id="c2" value="&lt;b&gt;Клієнтський застосунок&lt;/b&gt;&lt;br&gt;React · TanStack Router · TanStack Query&lt;br&gt;&lt;br&gt;Панелі показників, прогнози, рекомендації й звіти&lt;br&gt;Мовні версії інтерфейсу: українська та англійська" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
-          <mxGeometry x="165" y="200" width="485" height="240" as="geometry" />
+        <mxCell id="c2" value="&lt;b&gt;Вебклієнт ProductPulse&lt;/b&gt;&lt;br&gt;React · імпорт CSV, прогноз DAU,&lt;br&gt;рекомендації та звіти" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="135" y="155" width="390" height="145" as="geometry" />
         </mxCell>
-        <mxCell id="c3" value="&lt;b&gt;Сервер застосунку&lt;/b&gt;&lt;br&gt;NestJS · Apollo Server&lt;br&gt;&lt;br&gt;Оброблення аналітичних запитів, прогнозування, формування рекомендацій та файлів" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
-          <mxGeometry x="930" y="200" width="510" height="240" as="geometry" />
+        <mxCell id="c3" value="&lt;b&gt;Зовнішній MCP-клієнт&lt;/b&gt;&lt;br&gt;Запити історії показника та підстав рекомендації" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="135" y="584" width="390" height="145" as="geometry" />
         </mxCell>
-        <mxCell id="c4" value="&lt;b&gt;Локальне сховище браузера&lt;/b&gt;&lt;br&gt;Токен, профіль та обраний період" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
-          <mxGeometry x="165" y="628" width="485" height="150" as="geometry" />
+        <mxCell id="c4" value="&lt;b&gt;MCP-сервер&lt;/b&gt;&lt;br&gt;Прив’язка до джерела&lt;br&gt;і токена сесії" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="645" y="584" width="300" height="145" as="geometry" />
         </mxCell>
-        <mxCell id="c5" value="&lt;b&gt;База даних PostgreSQL&lt;/b&gt;&lt;br&gt;Агреговані показники, метадані звітів, налаштування та стани рекомендацій" style="shape=cylinder;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;spacingTop=38;" vertex="1" parent="1">
-          <mxGeometry x="930" y="610" width="510" height="184" as="geometry" />
+        <mxCell id="c5" value="&lt;b&gt;Сервер ProductPulse&lt;/b&gt;&lt;br&gt;NestJS · GraphQL і REST&lt;br&gt;&lt;br&gt;Автентифікація, перевірка пакета,&lt;br&gt;прогнозування та правила" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="140" width="480" height="175" as="geometry" />
         </mxCell>
-        <mxCell id="e6" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=1;exitY=0.35;entryX=0;entryY=0.35;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c2" target="c3">
+        <mxCell id="c6" value="&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br&gt;Сесії, джерела, пакети, денні&lt;br&gt;спостереження та стани рішень" style="shape=cylinder;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=19;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;spacingTop=32;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="567" width="480" height="162" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c2" target="c5">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="c7" value="GraphQL / HTTP" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=17;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1">
-          <mxGeometry x="660" y="236" width="255" height="38" as="geometry" />
+        <mxCell id="c8" value="GraphQL / REST через HTTP" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=17;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="557" y="175" width="480" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="e8" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=1;exitY=0.72;entryX=0;entryY=0.72;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c2" target="c3">
+        <mxCell id="e9" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c3" target="c4">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="c9" value="REST / HTTP" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=17;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1">
-          <mxGeometry x="660" y="331" width="255" height="34" as="geometry" />
+        <mxCell id="c10" value="stdio" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=17;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="527" y="612" width="118" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="e10" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c2" target="c4">
+        <mxCell id="e11" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=0;entryX=0;entryY=0.85;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c4" target="c5">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="795" y="288.75" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c12" value="REST · доступ до даних джерела" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=17;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="810" y="395" width="285" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c5" target="c6">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="e11" parent="1" edge="1" style="edgeStyle=none;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;rounded=0;dashed=0;" source="c3" target="c5">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="c12" value="Зберігання стану" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=17;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1">
-          <mxGeometry x="420" y="496" width="230" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="c13" value="Prisma ORM / SQL" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=17;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1">
-          <mxGeometry x="1190" y="496" width="220" height="40" as="geometry" />
+        <mxCell id="c14" value="Prisma ORM" style="shape=rectangle;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=17;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacing=5;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1335" y="426" width="214" height="38" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
