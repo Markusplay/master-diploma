@@ -1,4 +1,12 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { hashPassword, verifyPassword, tokenDigest } from './auth-credentials';
 import type { User } from '@prisma/client';
 import {
   applyDateRangeToCohorts,
@@ -46,29 +54,15 @@ export class ProductAnalyticsService {
   ) {}
 
   async getCurrentUser(authHeader?: string) {
-    const token = authHeader?.replace(/^Bearer\s+/i, '');
-
-    if (!token?.startsWith('app.jwt.')) {
-      return null;
-    }
-
-    try {
-      const payload = JSON.parse(
-        Buffer.from(token.split('.')[2] ?? '', 'base64').toString('utf8'),
-      ) as { sub?: string };
-
-      if (!payload.sub) {
-        return null;
-      }
-
-      const user = await this.prisma.user.findUnique({
-        where: { id: payload.sub },
-      });
-
-      return user ? this.toUserPayload(user) : null;
-    } catch {
-      return null;
-    }
+    const token = /^Bearer ([a-f0-9]{64})$/i.exec(authHeader ?? '')?.[1];
+    if (!token) return null;
+    const session = await this.prisma.userSession.findUnique({
+      where: { tokenHash: tokenDigest(token) },
+      include: { user: true },
+    });
+    return session && session.expiresAt > new Date()
+      ? this.toUserPayload(session.user)
+      : null;
   }
 
   async getOverview(dateRange?: DateRangeInput) {
@@ -145,7 +139,7 @@ export class ProductAnalyticsService {
     });
   }
 
-  async getRecommendations() {
+  async getRecommendations(locale?: string) {
     const [overview, featureUsage, retention, states] = await Promise.all([
       this.getAnalyticsDocument<OverviewDashboard>('overview'),
       this.getAnalyticsDocument<FeatureUsageAnalytics>('featureUsage'),
@@ -158,6 +152,7 @@ export class ProductAnalyticsService {
       featureUsage,
       retention,
       states,
+      ...(locale ? { locale } : {}),
     });
   }
 
@@ -180,25 +175,41 @@ export class ProductAnalyticsService {
   }
 
   async login(input: LoginInput) {
-    const user =
-      (await this.prisma.user.findUnique({
-        where: { email: input.email },
-      })) ?? (await this.prisma.user.findFirstOrThrow());
+    const user = await this.prisma.user.findUnique({
+      where: { email: input.email.trim().toLowerCase() },
+    });
+    if (
+      !user ||
+      input.password.length > 1024 ||
+      !(await verifyPassword(input.password, user.passwordHash))
+    ) {
+      throw new UnauthorizedException('Invalid email or password.');
+    }
 
     const userPayload = this.toUserPayload(user);
 
     return {
-      token: this.createToken(user),
+      token: await this.createToken(user),
       user: userPayload,
     };
   }
 
   async register(input: RegisterInput) {
+    if (
+      input.password.length < 6 ||
+      input.password.length > 1024 ||
+      !input.name.trim()
+    ) {
+      throw new BadRequestException(
+        'A name and a password of 6–1024 characters are required.',
+      );
+    }
     const user = await this.prisma.user.create({
       data: {
-        id: `usr-${Date.now()}`,
+        id: `usr-${randomUUID()}`,
         name: input.name,
-        email: input.email,
+        email: input.email.trim().toLowerCase(),
+        passwordHash: await hashPassword(input.password),
         role: input.role,
         createdAt: new Date(),
         avatarInitials: this.createAvatarInitials(input.name),
@@ -206,7 +217,7 @@ export class ProductAnalyticsService {
     });
 
     return {
-      token: this.createToken(user),
+      token: await this.createToken(user),
       user: this.toUserPayload(user),
     };
   }
@@ -217,8 +228,12 @@ export class ProductAnalyticsService {
     };
   }
 
-  async updateRecommendationStatus(id: string, status: string) {
-    const recommendation = (await this.getRecommendations()).find(
+  async updateRecommendationStatus(
+    id: string,
+    status: string,
+    locale?: string,
+  ) {
+    const recommendation = (await this.getRecommendations(locale)).find(
       (item) => item.id === id,
     );
 
@@ -263,17 +278,25 @@ export class ProductAnalyticsService {
       .toUpperCase();
   }
 
-  private createToken(user: User) {
-    const payload = Buffer.from(
-      JSON.stringify({ sub: user.id, role: user.role, iat: Date.now() }),
-    ).toString('base64');
-
-    return `app.jwt.${payload}`;
+  private async createToken(user: User) {
+    const token = randomBytes(32).toString('hex');
+    await this.prisma.userSession.create({
+      data: {
+        userId: user.id,
+        tokenHash: tokenDigest(token),
+        expiresAt: new Date(Date.now() + 7 * 86400000),
+      },
+    });
+    return token;
   }
 
   private toUserPayload(user: User) {
     return {
-      ...user,
+      id: user.id,
+      name: user.name,
+      role: user.role,
+      email: user.email,
+      avatarInitials: user.avatarInitials,
       createdAt: user.createdAt.toISOString(),
     };
   }

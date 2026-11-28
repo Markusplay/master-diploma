@@ -13,6 +13,11 @@ import { RecommendationEngineService } from './recommendations/recommendation-en
 import { ReportExportService } from './report-export.service';
 import { ReportsController } from './reports.controller';
 import { typeDefs } from './schema';
+import {
+  DailyMetricsController,
+  ImportUserGuard,
+} from './imports/daily-metrics.controller';
+import { DailyMetricsService } from './imports/daily-metrics.service';
 
 @Module({
   imports: [
@@ -25,7 +30,11 @@ import { typeDefs } from './schema';
       }),
     }),
   ],
-  controllers: [ReportsController, AdminSeedVariantsController],
+  controllers: [
+    ReportsController,
+    AdminSeedVariantsController,
+    DailyMetricsController,
+  ],
   providers: [
     PrismaService,
     { provide: FORECASTING_ENGINE, useClass: HoltWintersForecastingEngine },
@@ -35,6 +44,8 @@ import { typeDefs } from './schema';
     ProductAnalyticsResolver,
     ProductAnalyticsService,
     ReportExportService,
+    DailyMetricsService,
+    ImportUserGuard,
   ],
 })
 export class AppModule {}

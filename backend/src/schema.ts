@@ -325,7 +325,7 @@ export const typeDefs = `#graphql
     experiments(dateRange: DateRangeInput): [ExperimentMetric!]!
     revenueAnalytics(dateRange: DateRangeInput): RevenueAnalytics!
     forecasts(dateRange: DateRangeInput, horizonDays: Int): [ForecastMetric!]!
-    recommendations: [Recommendation!]!
+    recommendations(locale: String): [Recommendation!]!
     reports: [Report!]!
     settings: SettingsPayload!
   }
@@ -334,7 +334,7 @@ export const typeDefs = `#graphql
     login(input: LoginInput!): AuthResponse!
     register(input: RegisterInput!): AuthResponse!
     forgotPassword(input: ForgotPasswordInput!): MessagePayload!
-    updateRecommendationStatus(id: ID!, status: String!): Recommendation!
+    updateRecommendationStatus(id: ID!, status: String!, locale: String): Recommendation!
     exportReport(id: ID!, format: String!): MessagePayload!
   }
 `;

@@ -77,8 +77,8 @@ export class ProductAnalyticsResolver {
   }
 
   @Query('recommendations')
-  recommendations() {
-    return this.productAnalyticsService.getRecommendations();
+  recommendations(@Args('locale') locale?: string) {
+    return this.productAnalyticsService.getRecommendations(locale);
   }
 
   @Query('reports')
@@ -111,6 +111,7 @@ export class ProductAnalyticsResolver {
     return this.productAnalyticsService.updateRecommendationStatus(
       input.id,
       input.status,
+      input.locale,
     );
   }
 

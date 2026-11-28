@@ -15,7 +15,9 @@ export class HoltWintersForecastingEngine implements ForecastingEngine {
     const values = input.series.map((point) => point.value);
     const labels = input.series.map((point) => point.label);
     const seasonLength = this.resolveSeasonLength(values.length, input);
-    const steps = this.horizonToSteps(input.horizonDays);
+    const steps = input.dailyCadence
+      ? input.horizonDays
+      : this.horizonToSteps(input.horizonDays);
     const alpha = 0.45;
     const beta = 0.25;
     const gamma = 0.2;
@@ -43,7 +45,13 @@ export class HoltWintersForecastingEngine implements ForecastingEngine {
       const uncertainty = 1.96 * residualStd * Math.sqrt(index + 1);
 
       points.push({
-        date: `+${this.stepLabel(index + 1, input.horizonDays, steps)}`,
+        date: input.dailyCadence
+          ? new Date(
+              Date.parse(labels[labels.length - 1]) + (index + 1) * 86400000,
+            )
+              .toISOString()
+              .slice(0, 10)
+          : `+${this.stepLabel(index + 1, input.horizonDays, steps)}`,
         forecast: round(forecast, 2),
         lowerBound: round(
           this.clamp(forecast - uncertainty, input.clampMin, input.clampMax),

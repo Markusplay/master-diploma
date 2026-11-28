@@ -52,7 +52,7 @@ type AuthFormValues = z.infer<typeof authSchema>
 const copyByMode: Record<AuthMode, { title: string; description: string; button: string }> = {
   login: {
     title: 'Sign in to ProductPulse',
-    description: 'Use demo credentials such as admin@analytics.local with any 6 character password.',
+    description: 'Demo login: admin@analytics.local / analytics123.',
     button: 'Sign in',
   },
   register: {

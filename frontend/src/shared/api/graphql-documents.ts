@@ -376,16 +376,16 @@ export const graphqlDocuments = {
   `,
   recommendations: gql`
     ${recommendationFields}
-    query Recommendations {
-      recommendations {
+    query Recommendations($locale: String) {
+      recommendations(locale: $locale) {
         ...RecommendationFields
       }
     }
   `,
   updateRecommendationStatus: gql`
     ${recommendationFields}
-    mutation UpdateRecommendationStatus($id: ID!, $status: String!) {
-      updateRecommendationStatus(id: $id, status: $status) {
+    mutation UpdateRecommendationStatus($id: ID!, $status: String!, $locale: String) {
+      updateRecommendationStatus(id: $id, status: $status, locale: $locale) {
         ...RecommendationFields
       }
     }

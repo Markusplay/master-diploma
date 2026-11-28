@@ -29,6 +29,7 @@ export type AppRoutePath =
   | '/forecasts'
   | '/recommendations'
   | '/reports'
+  | '/imports'
   | '/settings'
   | '/admin/seed-variants'
 
@@ -51,6 +52,7 @@ export const navigationItems: NavigationItem[] = [
   { label: 'Forecasts', to: '/forecasts', icon: LineChart },
   { label: 'Recommendations', to: '/recommendations', icon: Sparkles },
   { label: 'Reports', to: '/reports', icon: BarChart3 },
+  { label: 'Data imports', to: '/imports', icon: DatabaseZap },
   { label: 'Settings', to: '/settings', icon: Settings },
   { label: 'Seed Data', to: '/admin/seed-variants', icon: DatabaseZap },
 ]

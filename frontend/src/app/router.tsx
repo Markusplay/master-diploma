@@ -3,6 +3,7 @@ import { AppShell } from '@/app/layouts/AppShell'
 import { useAuthStore } from '@/features/auth/model/auth-store'
 import { SeedVariantsPage } from '@/pages/admin/SeedVariantsPage'
 import { AuthPage } from '@/pages/auth/AuthPage'
+import { ImportsPage } from '@/pages/imports/ImportsPage'
 import { CohortsPage } from '@/pages/cohorts/CohortsPage'
 import { EventsPage } from '@/pages/events/EventsPage'
 import { ExperimentsPage } from '@/pages/experiments/ExperimentsPage'
@@ -153,6 +154,12 @@ const settingsRoute = createRoute({
   component: SettingsPage,
 })
 
+const importsRoute = createRoute({
+  getParentRoute: () => protectedRoute,
+  path: 'imports',
+  component: ImportsPage,
+})
+
 const seedVariantsRoute = createRoute({
   getParentRoute: () => protectedRoute,
   path: 'admin/seed-variants',
@@ -176,6 +183,7 @@ const routeTree = rootRoute.addChildren([
       recommendationsRoute,
       reportsRoute,
       settingsRoute,
+      importsRoute,
       seedVariantsRoute,
     ]),
   ]),

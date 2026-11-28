@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useI18n } from '@/shared/i18n/use-i18n'
 import {
   analyticsApi,
   cohortsApi,
@@ -104,7 +105,8 @@ export function useForecastsQuery(horizonDays: ForecastHorizonDays) {
 }
 
 export function useRecommendationsQuery() {
-  return useQuery({ queryKey: queryKeys.recommendations, queryFn: recommendationsApi.getRecommendations })
+  const { locale } = useI18n()
+  return useQuery({ queryKey: [...queryKeys.recommendations, locale], queryFn: () => recommendationsApi.getRecommendations(locale) })
 }
 
 export function useReportsQuery() {
@@ -121,16 +123,18 @@ export function useSeedVariantsQuery() {
 
 export function useUpdateRecommendationMutation() {
   const queryClient = useQueryClient()
+  const { locale } = useI18n()
+  const localizedKey = [...queryKeys.recommendations, locale]
 
   return useMutation({
     mutationKey: ['recommendations', 'updateStatus'],
-    mutationFn: ({ id, status }: { id: string; status: RecommendationStatus }) => recommendationsApi.updateStatus(id, status),
+    mutationFn: ({ id, status }: { id: string; status: RecommendationStatus }) => recommendationsApi.updateStatus(id, status, locale),
     onMutate: async ({ id, status }) => {
-      await queryClient.cancelQueries({ queryKey: queryKeys.recommendations })
+      await queryClient.cancelQueries({ queryKey: localizedKey })
 
-      const previousRecommendations = queryClient.getQueryData<Recommendation[]>(queryKeys.recommendations)
+      const previousRecommendations = queryClient.getQueryData<Recommendation[]>(localizedKey)
 
-      queryClient.setQueryData<Recommendation[]>(queryKeys.recommendations, (recommendations) =>
+      queryClient.setQueryData<Recommendation[]>(localizedKey, (recommendations) =>
         recommendations?.map((recommendation) =>
           recommendation.id === id
             ? {
@@ -145,11 +149,11 @@ export function useUpdateRecommendationMutation() {
     },
     onError: (_error, _variables, context) => {
       if (context?.previousRecommendations) {
-        queryClient.setQueryData(queryKeys.recommendations, context.previousRecommendations)
+        queryClient.setQueryData(localizedKey, context.previousRecommendations)
       }
     },
     onSuccess: (updatedRecommendation) => {
-      queryClient.setQueryData<Recommendation[]>(queryKeys.recommendations, (recommendations) =>
+      queryClient.setQueryData<Recommendation[]>(localizedKey, (recommendations) =>
         recommendations?.map((recommendation) =>
           recommendation.id === updatedRecommendation.id ? updatedRecommendation : recommendation,
         ),

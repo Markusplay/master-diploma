@@ -43,6 +43,7 @@ export interface ForecastingEngineInput {
   series: TimeSeriesPoint[];
   horizonDays: number;
   seasonLength?: number;
+  dailyCadence?: boolean;
   clampMin?: number;
   clampMax?: number;
 }

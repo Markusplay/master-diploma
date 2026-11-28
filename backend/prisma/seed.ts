@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
+import { hashPassword } from '../src/auth-credentials';
 import {
   cohortRows,
   eventsAnalytics,
@@ -35,15 +36,21 @@ async function main() {
     prisma.segmentMetric.deleteMany(),
     prisma.cohortRow.deleteMany(),
     prisma.analyticsDocument.deleteMany(),
-    prisma.user.deleteMany(),
   ]);
 
-  await prisma.user.createMany({
-    data: users.map((user) => ({
-      ...user,
-      createdAt: new Date(user.createdAt),
-    })),
-  });
+  const demoHash = await hashPassword(
+    process.env.DEMO_PASSWORD ?? 'analytics123',
+  );
+  for (const user of users) {
+    const data = { ...user, createdAt: new Date(user.createdAt) };
+    const credentials =
+      user.id === 'usr-admin' ? { passwordHash: demoHash } : {};
+    await prisma.user.upsert({
+      where: { id: user.id },
+      create: { ...data, ...credentials },
+      update: { ...data, ...credentials },
+    });
+  }
 
   await prisma.analyticsDocument.createMany({
     data: [

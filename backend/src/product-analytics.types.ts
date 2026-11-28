@@ -24,6 +24,7 @@ export interface DateRangeInput {
 export interface RecommendationStatusInput {
   id: string;
   status: string;
+  locale?: string;
 }
 
 export interface RecommendationEvidence {
@@ -45,6 +46,22 @@ export interface RecommendationPayload {
   severity: string;
   confidence: number;
   status: string;
+  conditions?: Array<{
+    metric: string;
+    numerator: number | null;
+    denominator: number;
+    value: number | null;
+    unit: 'percent';
+    operator: '<';
+    threshold: number;
+    triggered: boolean;
+  }>;
+  provenance?: {
+    source: string;
+    importId: string;
+    date: string;
+    timezone: string;
+  };
 }
 
 export interface ExportReportInput {

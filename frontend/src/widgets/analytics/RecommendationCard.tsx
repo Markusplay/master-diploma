@@ -29,7 +29,7 @@ export function RecommendationCard({ recommendation, onStatusChange, disabled = 
         <div className="flex flex-wrap gap-2 pt-2">
           <Badge variant="secondary">{recommendation.category}</Badge>
           <Badge variant="outline">
-            {recommendation.confidence}% {t('confidence')}
+            {t('Rule score')}: {recommendation.confidence}/100
           </Badge>
           <Badge variant="outline">{recommendation.status}</Badge>
         </div>
@@ -40,7 +40,7 @@ export function RecommendationCard({ recommendation, onStatusChange, disabled = 
           {recommendation.evidence.map((item) => (
             <div className="rounded-md border p-3" key={`${item.label}-${item.value}`}>
               <p className="text-xs font-semibold uppercase text-muted-foreground">{item.label}</p>
-              <p className="mt-1 font-medium">{item.value}</p>
+              <p className="mt-1 break-words font-medium">{item.value}</p>
             </div>
           ))}
         </div>

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type {
-  FeatureMetric,
+  ChartPoint,
   FeatureUsageAnalytics,
   OverviewDashboard,
   RetentionAnalytics,
@@ -18,11 +18,7 @@ export interface RecommendationEngineInput {
   featureUsage: FeatureUsageAnalytics;
   retention: RetentionAnalytics;
   states: RecommendationStateSnapshot[];
-}
-
-interface FunnelStepRate {
-  label: string;
-  rate: number;
+  locale?: string;
 }
 
 @Injectable()
@@ -30,263 +26,239 @@ export class RecommendationEngineService {
   generateRecommendations(
     input: RecommendationEngineInput,
   ): RecommendationPayload[] {
-    const statesById = new Map(
-      input.states.map((state) => [state.id, state.status]),
-    );
-    const statesByType = new Map(
-      input.states.map((state) => [state.type, state.status]),
-    );
+    const growth = input.overview.productGrowthTrend;
+    const recommendations = [
+      this.activation(growth.at(-1), growth.length, input.locale),
+      this.featureRetention(input),
+    ].filter((item): item is RecommendationPayload => Boolean(item));
 
-    return [
-      this.buildActivationFrictionRecommendation(
-        input.overview,
-        statesById,
-        statesByType,
-      ),
-      this.buildFeatureRetentionRiskRecommendation(
-        input.featureUsage,
-        input.retention,
-        statesById,
-        statesByType,
-      ),
-    ]
-      .filter(
-        (recommendation): recommendation is RecommendationPayload =>
-          recommendation !== undefined,
-      )
-      .sort((left, right) => {
-        const severityDelta =
-          severityRank(right.severity) - severityRank(left.severity);
-
-        return severityDelta || right.confidence - left.confidence;
-      });
+    return recommendations
+      .map((item) => ({
+        ...item,
+        status:
+          (
+            input.states.find((s) => s.id === item.id) ??
+            input.states.find((s) => s.type === item.type)
+          )?.status ?? 'Open',
+      }))
+      .sort(
+        (left, right) =>
+          severityRank(right.severity) - severityRank(left.severity) ||
+          right.confidence - left.confidence,
+      );
   }
 
-  private buildActivationFrictionRecommendation(
-    overview: OverviewDashboard,
-    statesById: Map<string, string>,
-    statesByType: Map<string, string>,
+  activation(
+    point: ChartPoint | undefined,
+    historyLength: number,
+    locale?: string,
   ): RecommendationPayload | undefined {
-    const latestGrowthPoint = overview.productGrowthTrend.at(-1);
-
-    if (!latestGrowthPoint) {
+    if (
+      !point ||
+      typeof point.signups !== 'number' ||
+      point.signups <= 0 ||
+      typeof point.activated !== 'number'
+    )
       return undefined;
-    }
-
-    const currentActivationRate = rate(
-      numberValue(latestGrowthPoint.activated),
-      numberValue(latestGrowthPoint.signups),
-    );
-    const targetActivationRate = 62;
-    const weakestStep = weakestFunnelStep(latestGrowthPoint);
-    const activationGap = round(
-      Math.max(0, targetActivationRate - currentActivationRate),
-      1,
-    );
-
-    if (activationGap <= 0 && weakestStep.rate >= 35) {
-      return undefined;
-    }
-
-    const id = 'rec-activation-friction';
-    const type = 'activation_friction';
-    const severity =
-      activationGap >= 3 || weakestStep.rate < 35 ? 'High' : 'Medium';
-
+    const uk = locale === 'uk';
+    const activation = (100 * point.activated) / point.signups;
+    const payment =
+      typeof point.paid === 'number' && point.activated > 0
+        ? (100 * point.paid) / point.activated
+        : undefined;
+    const lowActivation = activation < 62;
+    const lowPayment = payment !== undefined && payment < 35;
+    if (!lowActivation && !lowPayment) return undefined;
+    const gap = Math.max(0, 62 - activation);
+    const reason: string[] = [];
+    if (lowActivation)
+      reason.push(
+        uk
+          ? `Активація становить ${percent(activation, uk)}, що нижче за поріг 62%.`
+          : `Activation is ${percent(activation)}, below the 62% threshold.`,
+      );
+    if (lowPayment)
+      reason.push(
+        uk
+          ? `Конверсія з активації в оплату становить ${percent(payment, uk)}, що нижче за поріг 35%.`
+          : `Activation to paid conversion is ${percent(payment)}, below the 35% threshold.`,
+      );
+    const evidence: RecommendationPayload['evidence'] = [
+      {
+        label: uk ? 'Дата спостереження' : 'Observation date',
+        value: point.date,
+      },
+      {
+        label: uk ? 'Поточна активація' : 'Current activation rate',
+        value: percent(activation, uk),
+        ...(lowActivation ? { tone: 'warning' } : {}),
+      },
+      {
+        label: uk ? 'Активації / реєстрації' : 'Activations / signups',
+        value: `${point.activated} / ${point.signups}`,
+      },
+    ];
+    if (lowActivation)
+      evidence.push({
+        label: uk ? 'Поріг активації' : 'Activation threshold',
+        value: '62%',
+      });
+    if (payment !== undefined)
+      evidence.push({
+        label: uk ? 'Оплати / активації' : 'Payments / activations',
+        value: `${point.paid} / ${point.activated} (${percent(payment, uk)})`,
+      });
+    if (lowPayment)
+      evidence.push({
+        label: uk ? 'Поріг конверсії в оплату' : 'Payment conversion threshold',
+        value: '35%',
+      });
     return {
-      id,
-      type,
-      title: 'Reduce activation friction',
-      reason: `Activation is ${formatPercent(currentActivationRate)} in ${String(latestGrowthPoint.date ?? 'latest period')}, below the ${formatPercent(targetActivationRate)} target. The weakest funnel conversion is ${weakestStep.label} at ${formatPercent(weakestStep.rate)}.`,
-      action:
-        'Analyze the weakest funnel step, simplify the onboarding path, improve first value delivery, and validate the change with an A/B test.',
-      impact: `Expected activation lift of ${formatNumber(Math.max(0.2, activationGap))} percentage points and stronger downstream retention.`,
-      relatedKpi: 'Activation Rate',
-      evidence: [
+      id: 'rec-activation-friction',
+      type: 'activation_friction',
+      conditions: [
         {
-          label: 'Current activation rate',
-          value: formatPercent(currentActivationRate),
-          tone: 'warning',
+          metric: 'activationRate',
+          numerator: point.activated,
+          denominator: point.signups,
+          value: activation,
+          unit: 'percent',
+          operator: '<',
+          threshold: 62,
+          triggered: lowActivation,
         },
         {
-          label: 'Target activation rate',
-          value: formatPercent(targetActivationRate),
-        },
-        {
-          label: 'Weakest funnel step',
-          value: weakestStep.label,
-        },
-        {
-          label: 'Weakest step conversion',
-          value: formatPercent(weakestStep.rate),
-          tone: weakestStep.rate < 30 ? 'critical' : 'warning',
+          metric: 'paymentConversion',
+          numerator: typeof point.paid === 'number' ? point.paid : null,
+          denominator: point.activated,
+          value: payment ?? null,
+          unit: 'percent',
+          operator: '<',
+          threshold: 35,
+          triggered: lowPayment,
         },
       ],
+      title: uk ? 'Перевірити воронку активації' : 'Reduce activation friction',
+      reason: reason.join(' '),
+      action: lowPayment
+        ? uk
+          ? 'Перевірте перехід від активації до оплати.'
+          : 'Review the transition from activation to payment.'
+        : uk
+          ? 'Перевірте перехід від реєстрації до першої цільової дії.'
+          : 'Review the transition from signup to the first key action.',
+      impact: uk
+        ? 'Оцініть зміну конверсії після втручання.'
+        : 'Measure the conversion change after intervention.',
+      relatedKpi: lowActivation
+        ? uk
+          ? 'Рівень активації'
+          : 'Activation Rate'
+        : uk
+          ? 'Конверсія з активації в оплату'
+          : 'Activation to paid conversion',
+      evidence,
       category: 'Activation',
-      severity,
-      confidence: clampInteger(
-        82 + overview.productGrowthTrend.length + Math.round(activationGap),
-        70,
-        95,
-      ),
-      status: statusFor(id, type, statesById, statesByType),
+      severity: gap >= 3 || activation < 35 || lowPayment ? 'High' : 'Medium',
+      confidence: clampInteger(82 + historyLength + Math.round(gap), 70, 95),
+      status: 'Open',
     };
   }
 
-  private buildFeatureRetentionRiskRecommendation(
-    featureUsage: FeatureUsageAnalytics,
-    retention: RetentionAnalytics,
-    statesById: Map<string, string>,
-    statesByType: Map<string, string>,
+  private featureRetention(
+    input: RecommendationEngineInput,
   ): RecommendationPayload | undefined {
-    const weakestFeature = lowestRetentionFeature(featureUsage.features);
-
-    if (!weakestFeature) {
-      return undefined;
-    }
-
-    const averageFeatureRetention = average(
-      featureUsage.features.map((feature) => feature.retention),
+    const features = input.featureUsage.features;
+    if (!features.length) return undefined;
+    const weakest = features.reduce((lowest, feature) =>
+      feature.retention < lowest.retention ? feature : lowest,
     );
-    const retentionGap = round(
-      Math.max(0, averageFeatureRetention - weakestFeature.retention),
-      1,
+    const average = round(
+      features.reduce((total, feature) => total + feature.retention, 0) /
+        features.length,
     );
-
-    if (weakestFeature.status === 'Good' && retentionGap < 8) {
-      return undefined;
-    }
-
-    const id = 'rec-feature-retention-risk';
-    const type = 'feature_retention_risk';
-    const severity =
-      weakestFeature.status === 'Critical' || retentionGap >= 18
-        ? 'Critical'
-        : 'High';
-    const churnReduction = round(clamp(retentionGap / 25, 0.2, 1.8), 1);
-
+    const gap = round(Math.max(0, average - weakest.retention));
+    const byStatus =
+      weakest.status === 'Warning' || weakest.status === 'Critical';
+    if (!byStatus && gap < 8) return undefined;
+    const uk = input.locale === 'uk';
+    const statusLabel = uk
+      ? ({ Critical: 'критичний', Warning: 'попередження' }[weakest.status] ??
+        weakest.status)
+      : weakest.status;
+    const reason: string[] = [];
+    if (byStatus)
+      reason.push(
+        uk
+          ? `Статус функції «${weakest.feature}» — ${statusLabel}.`
+          : `${weakest.feature} has status ${statusLabel}.`,
+      );
+    if (gap >= 8)
+      reason.push(
+        uk
+          ? `Утримання нижче за середнє на ${String(gap).replace('.', ',')} в. п. за порогу 8 в. п.`
+          : `Retention is ${gap} percentage points below the feature average (threshold 8 points).`,
+      );
     return {
-      id,
-      type,
-      title: `Improve ${weakestFeature.feature} retention`,
-      reason: `${weakestFeature.feature} retention is ${formatPercent(weakestFeature.retention)}, below the ${formatPercent(averageFeatureRetention)} feature average by ${formatNumber(retentionGap)} percentage points while churn is ${formatPercent(retention.headline.churnRate)}.`,
-      action: `Review ${weakestFeature.feature} defaults and usage triggers, reduce unnecessary prompts, add granular preferences, and monitor affected cohorts.`,
-      impact: `Expected churn reduction of ${formatNumber(churnReduction)} percentage points.`,
-      relatedKpi: 'Churn Rate',
+      id: 'rec-feature-retention-risk',
+      type: 'feature_retention_risk',
+      title: uk
+        ? `Перевірити утримання для функції «${weakest.feature}»`
+        : `Improve ${weakest.feature} retention`,
+      reason: reason.join(' '),
+      action: uk
+        ? 'Порівняйте використання функції в когортах.'
+        : 'Compare feature use across cohorts.',
+      impact: uk
+        ? 'Виміряйте зміну утримання в наступному періоді.'
+        : 'Measure the change in retention in the next period.',
+      relatedKpi: uk ? 'Утримання користувачів' : 'User retention',
       evidence: [
+        { label: uk ? 'Функція' : 'Feature', value: weakest.feature },
+        { label: uk ? 'Статус' : 'Status', value: statusLabel },
         {
-          label: 'Feature',
-          value: weakestFeature.feature,
+          label: uk ? 'Утримання функції' : 'Feature retention',
+          value: percent(weakest.retention, uk),
         },
         {
-          label: 'Feature retention',
-          value: formatPercent(weakestFeature.retention),
-          tone: 'critical',
+          label: uk ? 'Середнє утримання' : 'Mean retention',
+          value: percent(average, uk),
         },
         {
-          label: 'Average feature retention',
-          value: formatPercent(averageFeatureRetention),
-        },
-        {
-          label: 'Churn rate',
-          value: formatPercent(retention.headline.churnRate),
-          tone: 'warning',
+          label: uk ? 'Відтік' : 'Churn',
+          value: percent(input.retention.headline.churnRate, uk),
         },
       ],
       category: 'Engagement',
-      severity,
+      severity:
+        weakest.status === 'Critical' || gap >= 18 ? 'Critical' : 'High',
       confidence: clampInteger(
         76 +
-          Math.round(Math.min(14, retentionGap / 1.5)) +
-          (weakestFeature.status === 'Critical' ? 5 : 0),
+          Math.round(Math.min(14, gap / 1.5)) +
+          (weakest.status === 'Critical' ? 5 : 0),
         70,
         96,
       ),
-      status: statusFor(id, type, statesById, statesByType),
+      status: 'Open',
     };
   }
 }
 
-function weakestFunnelStep(
-  point: OverviewDashboard['productGrowthTrend'][number],
-): FunnelStepRate {
-  const signups = numberValue(point.signups);
-  const activated = numberValue(point.activated);
-  const paid = numberValue(point.paid);
-  const steps: FunnelStepRate[] = [
-    {
-      label: 'Signup to activation',
-      rate: rate(activated, signups),
-    },
-    {
-      label: 'Activation to paid',
-      rate: rate(paid, activated),
-    },
-  ];
-
-  return steps.reduce((lowest, step) =>
-    step.rate < lowest.rate ? step : lowest,
-  );
+function severityRank(value: string) {
+  return { Low: 1, Medium: 2, High: 3, Critical: 4 }[value] ?? 0;
 }
-
-function lowestRetentionFeature(features: FeatureMetric[]) {
-  return features.reduce<FeatureMetric | undefined>(
-    (lowest, feature) =>
-      !lowest || feature.retention < lowest.retention ? feature : lowest,
-    undefined,
-  );
-}
-
-function statusFor(
-  id: string,
-  type: string,
-  statesById: Map<string, string>,
-  statesByType: Map<string, string>,
-) {
-  return statesById.get(id) ?? statesByType.get(type) ?? 'Open';
-}
-
-function numberValue(value: string | number | undefined) {
-  return typeof value === 'number' ? value : 0;
-}
-
-function rate(numerator: number, denominator: number) {
-  return denominator > 0 ? round((numerator / denominator) * 100, 1) : 0;
-}
-
-function average(values: number[]) {
-  if (values.length === 0) {
-    return 0;
-  }
-
-  return round(
-    values.reduce((total, value) => total + value, 0) / values.length,
-    1,
-  );
-}
-
-function formatPercent(value: number) {
-  return `${formatNumber(value)}%`;
-}
-
-function formatNumber(value: number) {
-  return String(round(value, 1));
-}
-
-function severityRank(severity: string) {
-  return { Low: 1, Medium: 2, High: 3, Critical: 4 }[severity] ?? 0;
-}
-
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
-}
-
 function clampInteger(value: number, min: number, max: number) {
-  return Math.round(clamp(value, min, max));
+  return Math.round(Math.min(max, Math.max(min, value)));
 }
-
-function round(value: number, digits = 0) {
-  const factor = 10 ** digits;
-
-  return Math.round(value * factor) / factor;
+function round(value: number) {
+  return Math.round(value * 10) / 10;
+}
+function percent(value: number, uk = false) {
+  const displayed = round(value);
+  // Preserve the direction of comparisons immediately adjacent to a rule boundary.
+  const number =
+    (displayed === 62 || displayed === 35) && value !== displayed
+      ? Number(value.toFixed(11))
+      : displayed;
+  return `${uk ? String(number).replace('.', ',') : number}%`;
 }

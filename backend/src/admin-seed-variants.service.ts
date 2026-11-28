@@ -22,7 +22,7 @@ interface SeedVariantMetricProfile {
   healthScore: number;
 }
 
-interface SeedVariantFeatureProfile {
+type SeedVariantFeatureProfile = {
   id: string;
   feature: string;
   adoption: number;
@@ -30,7 +30,7 @@ interface SeedVariantFeatureProfile {
   retention: number;
   users: number;
   status: KpiStatus;
-}
+};
 
 interface SeedVariantFile {
   id: string;

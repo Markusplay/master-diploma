@@ -182,20 +182,20 @@ export const forecastsApi = {
 }
 
 export const recommendationsApi = {
-  getRecommendations: () =>
-    resolveGraphqlRequest<{ recommendations: Recommendation[] }, Recommendation[]>(
+  getRecommendations: (locale: string) =>
+    resolveGraphqlRequest<{ recommendations: Recommendation[] }, Recommendation[], { locale: string }>(
       graphqlDocuments.recommendations,
-      {},
+      { locale },
       (data) => data.recommendations,
     ),
-  updateStatus: (id: string, status: RecommendationStatus) =>
+  updateStatus: (id: string, status: RecommendationStatus, locale: string) =>
     resolveGraphqlRequest<
       { updateRecommendationStatus: Recommendation },
       Recommendation,
-      { id: string; status: RecommendationStatus }
+      { id: string; status: RecommendationStatus; locale: string }
     >(
       graphqlDocuments.updateRecommendationStatus,
-      { id, status },
+      { id, status, locale },
       (data) => data.updateRecommendationStatus,
     ),
 }

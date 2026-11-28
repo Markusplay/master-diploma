@@ -3,6 +3,7 @@ jest.mock('./prisma.service', () => ({
 }));
 
 import type { PrismaService } from './prisma.service';
+import { hashPassword, tokenDigest } from './auth-credentials';
 import type { ForecastingService } from './forecasting/forecasting.service';
 import { ProductAnalyticsService } from './product-analytics.service';
 import type { RecommendationEngineService } from './recommendations/recommendation-engine.service';
@@ -93,8 +94,9 @@ describe('ProductAnalyticsService', () => {
     };
     user: {
       findUnique: jest.Mock;
-      findFirstOrThrow: jest.Mock;
+      create: jest.Mock;
     };
+    userSession: { create: jest.Mock; findUnique: jest.Mock };
     recommendationState: {
       findMany: jest.Mock;
       upsert: jest.Mock;
@@ -114,8 +116,9 @@ describe('ProductAnalyticsService', () => {
       },
       user: {
         findUnique: jest.fn(),
-        findFirstOrThrow: jest.fn(),
+        create: jest.fn(),
       },
+      userSession: { create: jest.fn(), findUnique: jest.fn() },
       recommendationState: {
         findMany: jest.fn(),
         upsert: jest.fn(),
@@ -157,14 +160,29 @@ describe('ProductAnalyticsService', () => {
   });
 
   it('logs in a seeded user and resolves current user from token', async () => {
-    prisma.user.findUnique.mockResolvedValue(user);
+    prisma.user.findUnique.mockResolvedValue({
+      ...user,
+      passwordHash: await hashPassword('analytics123'),
+    });
 
     const authResponse = await service.login({
       email: 'admin@analytics.local',
-      password: 'password',
+      password: 'analytics123',
     });
 
-    prisma.user.findUnique.mockResolvedValue(user);
+    expect(prisma.userSession.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          userId: user.id,
+          tokenHash: tokenDigest(authResponse.token),
+        }) as unknown,
+      }),
+    );
+    expect(authResponse.user).not.toHaveProperty('passwordHash');
+    prisma.userSession.findUnique.mockResolvedValue({
+      user,
+      expiresAt: new Date(Date.now() + 60000),
+    });
 
     await expect(
       service.getCurrentUser(`Bearer ${authResponse.token}`),
@@ -172,6 +190,31 @@ describe('ProductAnalyticsService', () => {
       email: 'admin@analytics.local',
       role: 'Admin',
     });
+  });
+
+  it('rejects unknown users, hashless accounts, incorrect passwords and expired sessions', async () => {
+    const login = { email: 'nobody@example.org', password: 'analytics123' };
+    await expect(service.login(login)).rejects.toThrow(
+      'Invalid email or password',
+    );
+    prisma.user.findUnique.mockResolvedValue({ ...user, passwordHash: null });
+    await expect(service.login(login)).rejects.toThrow(
+      'Invalid email or password',
+    );
+    prisma.user.findUnique.mockResolvedValue({
+      ...user,
+      passwordHash: await hashPassword('different'),
+    });
+    await expect(service.login(login)).rejects.toThrow(
+      'Invalid email or password',
+    );
+    expect(prisma.userSession.create).not.toHaveBeenCalled();
+    prisma.userSession.findUnique.mockResolvedValue({
+      user,
+      expiresAt: new Date(0),
+    });
+    expect(await service.getCurrentUser('Bearer ' + 'a'.repeat(64))).toBeNull();
+    expect(await service.getCurrentUser('Bearer app.jwt.abc')).toBeNull();
   });
 
   it('updates generated recommendation state in the database', async () => {

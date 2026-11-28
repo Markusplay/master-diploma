@@ -7,14 +7,26 @@ datasource db {
 }
 
 model User {
-  id             String   @id
+  id             String        @id
   name           String
-  email          String   @unique
+  email          String        @unique
   role           String
-  createdAt      DateTime @map("created_at")
-  avatarInitials String   @map("avatar_initials")
+  createdAt      DateTime      @map("created_at")
+  avatarInitials String        @map("avatar_initials")
+  passwordHash   String?       @map("password_hash")
+  sessions       UserSession[]
 
   @@map("users")
+}
+
+model UserSession {
+  tokenHash String   @id @map("token_hash")
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("user_sessions")
 }
 
 model AnalyticsDocument {
@@ -102,4 +114,53 @@ model SettingsRecord {
   kpiTargets        Json   @map("kpi_targets")
 
   @@map("settings")
+}
+
+model MetricSource {
+  userId   String                        @map("user_id")
+  source   String
+  timezone String
+  batches  MetricImportBatch[]
+  states   ImportedRecommendationState[]
+
+  @@id([userId, source])
+  @@map("metric_sources")
+}
+
+model MetricImportBatch {
+  userId     String        @map("user_id")
+  source     String
+  importId   String        @map("import_id")
+  importedAt DateTime      @default(now()) @map("imported_at")
+  parent     MetricSource  @relation(fields: [userId, source], references: [userId, source])
+  rows       DailyMetric[]
+
+  @@id([userId, source, importId])
+  @@map("metric_import_batches")
+}
+
+model DailyMetric {
+  userId    String            @map("user_id")
+  source    String
+  date      String
+  dau       Int
+  signups   Int
+  activated Int
+  paid      Int
+  importId  String            @map("import_id")
+  batch     MetricImportBatch @relation(fields: [userId, source, importId], references: [userId, source, importId])
+
+  @@id([userId, source, date])
+  @@map("daily_metrics")
+}
+
+model ImportedRecommendationState {
+  userId String       @map("user_id")
+  source String
+  type   String
+  status String
+  parent MetricSource @relation(fields: [userId, source], references: [userId, source])
+
+  @@id([userId, source, type])
+  @@map("imported_recommendation_states")
 }
