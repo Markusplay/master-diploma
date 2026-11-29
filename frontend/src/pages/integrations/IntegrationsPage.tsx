@@ -170,7 +170,7 @@ function PropertyWorkspace({ propertyId, from, to, userId, known, canAuthorize }
           {audience.isFetching && <output>{t('Loading')}</output>}
           {audience.data?.syncedAt && (
             <p className="text-sm text-muted-foreground">
-              {t('Property timezone')}: {audience.data.timezone} · {t('Last sync')}: {new Date(audience.data.syncedAt).toLocaleString(intlLocale)}
+              {t('Property timezone')}: {audience.data.timezone} · {t('Last sync')}: {new Date(audience.data.syncedAt).toLocaleString(intlLocale, { timeZone: audience.data.timezone })}
             </p>
           )}
           {audience.data && !rows.length && <p>{t('No saved observations in this period.')}</p>}
@@ -191,7 +191,7 @@ function PropertyWorkspace({ propertyId, from, to, userId, known, canAuthorize }
               <details>
                 <summary className="cursor-pointer">{t('Daily observations')} ({rows.length}/{days})</summary>
                 <div className="mt-2 max-h-56 overflow-auto"><table className="w-full text-left text-sm">
-                  <thead><tr><th>{t('Date')}</th><th>{t('Daily active users')}</th></tr></thead>
+                  <thead><tr><th>{t('date')}</th><th>{t('Daily active users')}</th></tr></thead>
                   <tbody>{chart.map((row) => (
                     <tr className="border-t" key={row.date}><td>{row.date}</td><td>{row.dau ?? t('No data')}</td></tr>
                   ))}</tbody>
