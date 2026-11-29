@@ -423,6 +423,10 @@ def use_case_page() -> Diagram:
     report=case("Переглянути звіти",948,585)
     decide=case("Прийняти або відхилити рекомендацію",1260,485)
     export=case("Завантажити звіт",1260,695)
+    sync=case("Синхронізувати денну аудиторію GA4",938,234)
+    mail=case("Переглянути й надіслати звіт GA4 через Gmail",938,741)
+    connection(d,user,sync,(1,.18),(0,.5),[(365,410.84),(365,337),(890,337),(890,277.5)],arrow="none")
+    connection(d,user,mail,(1,.84),(0,.5),[(394,468.92),(394,871),(900,871),(900,784.5)],arrow="none")
     seed=case("Застосувати демонстраційний сценарій",500,738)
     imported=case("Перевірити й підтвердити імпорт CSV",938,120)
     history=case("Прочитати історію джерела та прогноз DAU",1260,230)
@@ -458,6 +462,9 @@ def architecture_page() -> Diagram:
     label(d, "REST · доступ до даних джерела", 810, 395, 285, 60)
     connection(d, api, db)
     label(d, "Prisma ORM", 1335, 426, 214, 38)
+    google = box(d, "<b>Google APIs</b><br>Analytics Data API · щоденні активні користувачі<br>Gmail API · надсилання звіту", 135, 345, 390, 148)
+    connection(d, api, google, (.16,1),(1,.5),[(1156.8,365),(593,365),(593,419)])
+    label(d, "HTTPS · OAuth 2.0", 566, 324, 209, 35)
     return d
 
 
@@ -469,15 +476,16 @@ def backend_page() -> Diagram:
         ("REST · AdminSeedVariantsController", "AdminSeedVariantsService", "Перемикання демонстраційних даних"),
         ("REST · DailyMetricsController", "DailyMetricsService", "Перегляд, імпорт і читання агрегатів"),
     ]
+    paths.append(("REST · Інтеграції Google", "GA4 та Gmail", "Синхронізація DAU, підготовка й надсилання звіту"))
     for i, (endpoint, service, purpose) in enumerate(paths):
-        x = 113 + i * 371
-        a = box(d, endpoint, x, 145, 345, 95)
-        b = box(d, f"<b>{service}</b><br>{purpose}", x, 335, 345, 115)
+        x = 103 + i * 300
+        a = box(d, endpoint, x, 145, 284, 95, size=16)
+        b = box(d, f"<b>{service}</b><br>{purpose}", x, 335, 284, 115, size=17)
         connection(d, a, b)
     data = box(d, "<b>PrismaService</b><br>Доступ до прикладних даних", 550, 560, 570, 90)
-    for i in range(4):
-        x = 113 + i * 371 + 172.5
-        target = 550 + (i + 0.5) * 570 / 4
+    for i in range(len(paths)):
+        x = 103 + i * 300 + 142
+        target = 550 + (i + 0.5) * 570 / len(paths)
         d.point_edge(x, 450, x, 490 + i * 13, "", arrow="none")
         d.point_edge(x, 490 + i * 13, target, 490 + i * 13, "", arrow="none")
         d.point_edge(target, 490 + i * 13, target, 560, "", arrow="block")
@@ -506,6 +514,9 @@ def db_schema_page() -> Diagram:
     def relation(name, fields, x, y, w=420):
         return box(d, f"<b>{name}</b><hr>{fields}", x, y, w, 125, size=17)
     relation("user_sessions", "PK: token_hash · expires_at<br>FK: user_id → users.id", 112, 434)
+    prop = relation("ga4_properties", "PK: (user_id, property_id)<br>timezone, synced_at", 112, 575)
+    audience = relation("ga4_daily_audience", "PK: (user_id, property_id, date)<br>dau", 112, 725)
+    connection(d, audience, prop, (.5,0),(.5,1))
     source = relation("metric_sources", "PK: (user_id, source)<br>timezone", 615, 434)
     state = relation("imported_recommendation_states", "PK: (user_id, source, type)<br>status", 1130, 434, 445)
     batch = relation("metric_import_batches", "PK: (user_id, source, import_id)<br>imported_at", 615, 690)

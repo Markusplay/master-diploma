@@ -164,3 +164,24 @@ model ImportedRecommendationState {
   @@id([userId, source, type])
   @@map("imported_recommendation_states")
 }
+model Ga4Property {
+  userId     String   @map("user_id")
+  propertyId String   @map("property_id")
+  timezone   String
+  syncedAt   DateTime @map("synced_at")
+  rows       Ga4DailyAudience[]
+
+  @@id([userId, propertyId])
+  @@map("ga4_properties")
+}
+
+model Ga4DailyAudience {
+  userId     String @map("user_id")
+  propertyId String @map("property_id")
+  date       String
+  dau        Int
+  property   Ga4Property @relation(fields: [userId, propertyId], references: [userId, propertyId], onDelete: Cascade)
+
+  @@id([userId, propertyId, date])
+  @@map("ga4_daily_audience")
+}

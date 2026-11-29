@@ -12,6 +12,8 @@ import { ProductAnalyticsService } from './product-analytics.service';
 import { RecommendationEngineService } from './recommendations/recommendation-engine.service';
 import { ReportExportService } from './report-export.service';
 import { ReportsController } from './reports.controller';
+import { GoogleIntegrationsController } from './google-integrations/google-integrations.controller';
+import { GoogleIntegrationsService } from './google-integrations/google-integrations.service';
 import { typeDefs } from './schema';
 import {
   DailyMetricsController,
@@ -31,6 +33,7 @@ import { DailyMetricsService } from './imports/daily-metrics.service';
     }),
   ],
   controllers: [
+    GoogleIntegrationsController,
     ReportsController,
     AdminSeedVariantsController,
     DailyMetricsController,
@@ -43,6 +46,7 @@ import { DailyMetricsService } from './imports/daily-metrics.service';
     RecommendationEngineService,
     ProductAnalyticsResolver,
     ProductAnalyticsService,
+    GoogleIntegrationsService,
     ReportExportService,
     DailyMetricsService,
     ImportUserGuard,

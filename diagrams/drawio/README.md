@@ -19,7 +19,7 @@ The other five pages document actors, the logical data model, technical layers, 
 
 ## Accuracy notes
 
-- The physical schema follows `backend/prisma/schema.prisma`. The current eight tables have no foreign keys.
+- The physical schema follows `backend/prisma/schema.prisma`. Daily GA4 audience rows reference their owning user/property pair in `ga4_properties`; the separate CSV tables retain their cohort fields.
 - `Recommendation` is derived at runtime and is not a database table. Only `RecommendationState` is persisted.
 - The actual `recommendation_states` columns are `id`, `type`, `status`, and `updated_at`.
 - The current frontend locales are Ukrainian and English.

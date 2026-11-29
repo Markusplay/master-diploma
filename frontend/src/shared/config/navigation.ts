@@ -9,6 +9,7 @@ import {
   GitFork,
   LayoutDashboard,
   LineChart,
+  Plug,
   ReceiptText,
   Settings,
   Sparkles,
@@ -30,6 +31,7 @@ export type AppRoutePath =
   | '/recommendations'
   | '/reports'
   | '/imports'
+  | '/integrations'
   | '/settings'
   | '/admin/seed-variants'
 
@@ -53,6 +55,7 @@ export const navigationItems: NavigationItem[] = [
   { label: 'Recommendations', to: '/recommendations', icon: Sparkles },
   { label: 'Reports', to: '/reports', icon: BarChart3 },
   { label: 'Data imports', to: '/imports', icon: DatabaseZap },
+  { label: 'Integrations', to: '/integrations', icon: Plug },
   { label: 'Settings', to: '/settings', icon: Settings },
   { label: 'Seed Data', to: '/admin/seed-variants', icon: DatabaseZap },
 ]

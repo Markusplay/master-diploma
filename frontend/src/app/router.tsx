@@ -1,9 +1,11 @@
-import { createRootRoute, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
+import { createRootRoute, createRoute, createRouter, defaultParseSearch, Outlet, redirect } from '@tanstack/react-router'
 import { AppShell } from '@/app/layouts/AppShell'
 import { useAuthStore } from '@/features/auth/model/auth-store'
 import { SeedVariantsPage } from '@/pages/admin/SeedVariantsPage'
 import { AuthPage } from '@/pages/auth/AuthPage'
 import { ImportsPage } from '@/pages/imports/ImportsPage'
+import { IntegrationsPage } from '@/pages/integrations/IntegrationsPage'
+import { ga4PropertyIdPattern } from '@/shared/api/google-integrations'
 import { CohortsPage } from '@/pages/cohorts/CohortsPage'
 import { EventsPage } from '@/pages/events/EventsPage'
 import { ExperimentsPage } from '@/pages/experiments/ExperimentsPage'
@@ -166,6 +168,27 @@ const seedVariantsRoute = createRoute({
   component: SeedVariantsPage,
 })
 
+const integrationsRoute = createRoute({
+  getParentRoute: () => protectedRoute,
+  path: 'integrations',
+  validateSearch: (search): { propertyId?: string; from?: string; to?: string } => {
+    const propertyId = search.propertyId == null ? '' : String(search.propertyId)
+    const day = (value: unknown): value is string =>
+      typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) &&
+      Number.isFinite(Date.parse(value)) && new Date(value).toISOString().startsWith(value)
+    return {
+      propertyId: ga4PropertyIdPattern.test(propertyId) ? propertyId : undefined,
+      ...(day(search.from) && day(search.to) && search.from <= search.to && { from: search.from, to: search.to }),
+    }
+  },
+  component: GoogleIntegrationsRoute,
+})
+
+function GoogleIntegrationsRoute() {
+  const search = integrationsRoute.useSearch()
+  return <IntegrationsPage key={JSON.stringify(search)} search={search} />
+}
+
 const routeTree = rootRoute.addChildren([
   localeRoute.addChildren([
     authRoute,
@@ -184,6 +207,7 @@ const routeTree = rootRoute.addChildren([
       reportsRoute,
       settingsRoute,
       importsRoute,
+      integrationsRoute,
       seedVariantsRoute,
     ]),
   ]),
@@ -191,6 +215,13 @@ const routeTree = rootRoute.addChildren([
 
 export const router = createRouter({
   routeTree,
+  parseSearch: (search) => {
+    const parsed = defaultParseSearch(search)
+    // Keep identifiers in emailed links exact, including values above Number.MAX_SAFE_INTEGER.
+    const propertyId = new URLSearchParams(search).get('propertyId')
+    if (propertyId && ga4PropertyIdPattern.test(propertyId)) return { ...parsed, propertyId }
+    return parsed
+  },
   defaultPreload: 'intent',
 })
 
