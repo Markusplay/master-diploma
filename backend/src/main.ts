@@ -13,7 +13,7 @@ async function bootstrap() {
     exposedHeaders: ['Content-Disposition'],
   });
 
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
 
   console.log(
     `Backend GraphQL server ready at http://localhost:${port}/graphql`,
